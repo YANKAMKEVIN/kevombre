@@ -6,6 +6,7 @@
  * - validation stricte : toute donnée invalide est corrigée ou ignorée, jamais fatale.
  */
 export const SAVE_VERSION = 2;
+// Clés historiques conservées : renommer effacerait la progression des joueurs.
 export const SAVE_KEY = 'kevombre.save';
 export const BACKUP_KEY = 'kevombre.save.bak';
 

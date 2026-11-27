@@ -22,3 +22,17 @@ describe('illustrations', () => {
     for (const [i, l] of LEVELS.entries()) expect(briefScreen(l, i)).toContain(artUrl(l.id));
   });
 });
+
+describe('identité « Pénombre »', () => {
+  it('le titre, le logo et le manifeste portent le nom du jeu', async () => {
+    const { readFileSync } = await import('node:fs');
+    expect(readFileSync('index.html', 'utf8')).toContain('<title>Pénombre</title>');
+    expect(titleScreen(false)).toContain('PÉN<span>OMBRE</span>');
+    const manifest = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8')) as {
+      name: string;
+      icons: { src: string }[];
+    };
+    expect(manifest.name).toBe('Pénombre');
+    for (const icon of manifest.icons) expect(existsSync(`public/${icon.src}`), icon.src).toBe(true);
+  });
+});

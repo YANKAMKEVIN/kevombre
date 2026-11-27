@@ -1,4 +1,4 @@
-# Kevombre
+# Pénombre
 
 **Cambriolages au clair de lune.** Un jeu d'infiltration en vue de dessus, dans une ville art déco nocturne :
 restez dans l'ombre, écoutez les pas des gardes, éteignez les lustres, lancez un caillou pour faire diversion
@@ -17,14 +17,14 @@ Jouable sur ordinateur (clavier + souris) et sur mobile (joystick tactile).
 
 ### Commandes
 
-| Action | Clavier | Tactile |
-| --- | --- | --- |
-| Se déplacer | ZQSD / WASD / flèches | joystick (léger = discret, à fond = course) |
-| Courir / discrétion | Maj / C | amplitude du joystick |
-| Action (crocheter, interrupteur, neutraliser) | E ou Espace (maintenu) | bouton ✋ |
-| Caillou | clic ou F | bouton ●, puis toucher la cible |
-| Fumigène | R | bouton ☁ |
-| Pause | Échap / P | ❚❚ |
+| Action                                        | Clavier                | Tactile                                     |
+| --------------------------------------------- | ---------------------- | ------------------------------------------- |
+| Se déplacer                                   | ZQSD / WASD / flèches  | joystick (léger = discret, à fond = course) |
+| Courir / discrétion                           | Maj / C                | amplitude du joystick                       |
+| Action (crocheter, interrupteur, neutraliser) | E ou Espace (maintenu) | bouton ✋                                   |
+| Caillou                                       | clic ou F              | bouton ●, puis toucher la cible             |
+| Fumigène                                      | R                      | bouton ☁                                    |
+| Pause                                         | Échap / P              | ❚❚                                          |
 
 ## Technique
 

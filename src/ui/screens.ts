@@ -19,7 +19,7 @@ export function titleScreen(canContinue: boolean): string {
   <section class="screen title-screen has-art" data-screen="title" ${artStyle('titre')}>
     <div class="logo-wrap">
       <div class="logo-orn">✦ ━━━━ ✦</div>
-      <h1 class="logo">KEV<span>OMBRE</span></h1>
+      <h1 class="logo">PÉN<span>OMBRE</span></h1>
       <p class="tagline">Cambriolages au clair de lune</p>
     </div>
     <nav class="menu">

@@ -2,7 +2,7 @@
   "name": "kevombre",
   "version": "1.0.0",
   "private": true,
-  "description": "Kevombre — jeu d'infiltration nocturne (web, desktop et mobile)",
+  "description": "Pénombre — jeu d'infiltration nocturne (web, desktop et mobile)",
   "type": "module",
   "scripts": {
     "dev": "vite",
