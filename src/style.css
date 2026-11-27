@@ -57,6 +57,7 @@ canvas.game {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  justify-content: safe center;
   gap: 22px;
   padding: calc(24px + var(--safe-t)) 16px calc(24px + var(--safe-b));
   pointer-events: auto;
@@ -796,4 +797,104 @@ canvas.game {
 .reduced-motion * {
   animation: none !important;
   transition: none !important;
+}
+
+/* ---------- Illustrations (public/art/*.webp) ---------- */
+.screen.has-art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(7, 9, 20, 0.35) 0%, rgba(7, 9, 20, 0.1) 35%, rgba(7, 9, 20, 0.9) 100%),
+    var(--art) center 30% / cover no-repeat;
+  animation: art-drift 40s ease-in-out infinite alternate;
+}
+.screen.has-art {
+  isolation: isolate;
+}
+.title-screen.has-art::before {
+  background:
+    radial-gradient(ellipse 46% 38% at 50% 42%, rgba(7, 9, 20, 0.55), rgba(7, 9, 20, 0) 100%),
+    linear-gradient(180deg, rgba(7, 9, 20, 0.35) 0%, rgba(7, 9, 20, 0.1) 35%, rgba(7, 9, 20, 0.9) 100%),
+    var(--art) center 30% / cover no-repeat;
+}
+.finale-screen.has-art::before {
+  background:
+    linear-gradient(180deg, rgba(7, 9, 20, 0.2), rgba(7, 9, 20, 0.85)),
+    var(--art) center / cover no-repeat;
+}
+@keyframes art-drift {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.08) translateY(-1%);
+  }
+}
+.card {
+  background:
+    linear-gradient(180deg, rgba(12, 14, 30, 0.1) 0%, rgba(12, 14, 30, 0.75) 45%, rgba(12, 14, 30, 0.97) 100%),
+    var(--art, none) center 35% / cover no-repeat,
+    linear-gradient(160deg, rgba(36, 30, 64, 0.92), rgba(12, 14, 30, 0.95));
+  padding-top: 92px;
+}
+.panel-art {
+  margin: -26px -24px 4px;
+  height: clamp(110px, 24vh, 190px);
+  border-radius: 8px 8px 0 0;
+  background:
+    linear-gradient(180deg, rgba(14, 16, 34, 0) 40%, var(--panel) 100%),
+    var(--art) center / cover no-repeat;
+}
+.portrait {
+  width: 96px;
+  height: 128px;
+  margin: 0 auto;
+  border-radius: 6px;
+  border: 1px solid var(--brass-dim);
+  background:
+    var(--art) center top / cover no-repeat,
+    linear-gradient(160deg, #241e40, #0c0e1e);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.panel.danger .portrait {
+  border-color: #8f2c3a;
+}
+.portrait.side {
+  position: absolute;
+  top: -40px;
+  right: 18px;
+  width: 84px;
+  height: 112px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen.has-art::before {
+    animation: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .card {
+    padding: 10px 11px 11px;
+    padding-top: 70px;
+  }
+  .card-num {
+    font-size: 20px;
+  }
+  .card-name {
+    font-size: 15px;
+  }
+  .card-sub {
+    font-size: 12px;
+  }
+  .portrait.side {
+    width: 64px;
+    height: 86px;
+    top: -30px;
+  }
 }

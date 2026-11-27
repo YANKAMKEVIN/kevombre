@@ -3,10 +3,20 @@ import type { SaveStore } from '../save/save';
 import type { LevelDef } from '../world/types';
 import { escapeHtml, formatTime, ROMAN, stars } from './format';
 
+/** Illustration servie depuis `public/art/` (fond CSS : si le fichier manque, le dégradé reste). */
+export function artUrl(id: string): string {
+  return `art/${id.replace(/[^a-z0-9-]/g, '')}.webp`;
+}
+function artStyle(id: string): string {
+  // Résolu contre le document : une URL relative dans une variable CSS le serait contre la feuille de style.
+  const url = typeof document === 'undefined' ? artUrl(id) : new URL(artUrl(id), document.baseURI).href;
+  return `style="--art:url('${url}')"`;
+}
+
 /** Gabarits des écrans (DOM). Les boutons portent `data-action` ; l'app délègue les clics. */
 export function titleScreen(canContinue: boolean): string {
   return `
-  <section class="screen title-screen" data-screen="title">
+  <section class="screen title-screen has-art" data-screen="title" ${artStyle('titre')}>
     <div class="logo-wrap">
       <div class="logo-orn">✦ ━━━━ ✦</div>
       <h1 class="logo">KEV<span>OMBRE</span></h1>
@@ -28,7 +38,7 @@ export function levelsScreen(levels: readonly LevelDef[], save: SaveStore): stri
       const rec = save.record(l.id);
       const open = save.isUnlocked(ids, i);
       return `
-      <button class="card ${open ? '' : 'locked'}" ${open ? `data-action="brief" data-level="${i}"` : 'disabled'} data-testid="level-${i}">
+      <button class="card ${open ? '' : 'locked'}" ${artStyle(l.id)} ${open ? `data-action="brief" data-level="${i}"` : 'disabled'} data-testid="level-${i}">
         <span class="card-num">${ROMAN[i] ?? i + 1}</span>
         <span class="card-name">${escapeHtml(l.name)}</span>
         <span class="card-sub">${escapeHtml(l.subtitle)}</span>
@@ -52,7 +62,8 @@ export function levelsScreen(levels: readonly LevelDef[], save: SaveStore): stri
 export function briefScreen(level: LevelDef, index: number): string {
   return `
   <section class="screen brief-screen" data-screen="brief">
-    <div class="panel">
+    <div class="panel with-art">
+      <div class="panel-art" ${artStyle(level.id)}></div>
       <div class="panel-num">Casse ${ROMAN[index] ?? index + 1}</div>
       <h2>${escapeHtml(level.name)}</h2>
       <p class="sub">${escapeHtml(level.subtitle)}</p>
@@ -87,6 +98,7 @@ export function caughtScreen(): string {
   return `
   <section class="screen caught-screen" data-screen="caught">
     <div class="panel narrow danger">
+      <div class="portrait" ${artStyle('garde')}></div>
       <h2>Pris la main dans le sac</h2>
       <p class="sub">Un garde vous a attrapé. L’ombre ne pardonne pas l’impatience.</p>
       <button class="btn primary" data-action="restart" data-testid="retry">Réessayer</button>
@@ -98,7 +110,8 @@ export function caughtScreen(): string {
 export function resultScreen(level: LevelDef, r: HeistResult, hasNext: boolean, newRecord: boolean): string {
   return `
   <section class="screen result-screen" data-screen="result">
-    <div class="panel">
+    <div class="panel with-portrait">
+      <div class="portrait side" ${artStyle('ombre')}></div>
       <div class="panel-num">Évasion réussie</div>
       <h2>${escapeHtml(level.name)}</h2>
       <div class="big-stars" data-stars="${r.stars}">${stars(r.stars)}</div>
@@ -124,7 +137,7 @@ export function resultScreen(level: LevelDef, r: HeistResult, hasNext: boolean, 
 
 export function finaleScreen(totalStars: number, max: number): string {
   return `
-  <section class="screen finale-screen" data-screen="finale">
+  <section class="screen finale-screen has-art" data-screen="finale" ${artStyle('fin')}>
     <div class="panel">
       <div class="panel-num">Épilogue</div>
       <h2>La ville ne saura jamais</h2>
