@@ -1,3 +1,10 @@
+// Polices embarquées (sous-ensemble latin) : jeu hors ligne et rendu identique partout.
+import '@fontsource/cinzel/latin-500.css';
+import '@fontsource/cinzel/latin-700.css';
+import '@fontsource/cinzel/latin-900.css';
+import '@fontsource/manrope/latin-400.css';
+import '@fontsource/manrope/latin-600.css';
+import '@fontsource/manrope/latin-800.css';
 import './style.css';
 import { App } from './app';
 import { installDebugApi } from './debug';

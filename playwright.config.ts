@@ -15,7 +15,8 @@ export default defineConfig({
   webServer: {
     command: `npx vite preview --port ${port} --strictPort`,
     port,
-    reuseExistingServer: !process.env.CI,
+    // Jamais de serveur réutilisé : sur une machine partagée, le port pourrait servir un autre jeu.
+    reuseExistingServer: false,
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], launchOptions } },
