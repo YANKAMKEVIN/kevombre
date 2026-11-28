@@ -31,6 +31,9 @@ export class Renderer {
   private time = 0;
   view: View = { scale: 48, ox: 0, oy: 0, w: 1, h: 1 };
   dpr = 1;
+  /** Tampons réutilisés pour les polygones de visibilité (zéro allocation par image). */
+  private readonly playerFan = new Float32Array((56 + 1) * 2);
+  private readonly coneFan = new Float32Array((36 + 1) * 2);
 
   constructor(readonly canvas: HTMLCanvasElement) {
     this.g = ctx2d(canvas);
@@ -147,7 +150,7 @@ export class Renderer {
     g.setTransform(v.scale, 0, 0, v.scale, -v.ox * v.scale, -v.oy * v.scale);
     this.drawWorld(game, t, opts);
 
-    const playerPoly = visibilityFan(game.grid, game.player.pos, 0, Math.PI * 2, 2.6, 56);
+    const playerPoly = visibilityFan(game.grid, game.player.pos, 0, Math.PI * 2, 2.6, 56, this.playerFan);
     this.light.draw(g, game, v, playerPoly, game.level.def.hue, t);
 
     g.setTransform(v.scale, 0, 0, v.scale, -v.ox * v.scale, -v.oy * v.scale);
@@ -213,7 +216,7 @@ export class Renderer {
   private drawCones(game: Game): void {
     const g = this.g;
     const fan = (pos: Vec2, facing: number, half: number, range: number, col: readonly number[], alpha: number): void => {
-      const poly = visibilityFan(game.grid, pos, facing - half, half * 2, range, 36);
+      const poly = visibilityFan(game.grid, pos, facing - half, half * 2, range, 36, this.coneFan);
       g.beginPath();
       g.moveTo(pos.x, pos.y);
       for (let i = 0; i < poly.length; i += 2) g.lineTo(poly[i]!, poly[i + 1]!);

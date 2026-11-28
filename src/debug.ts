@@ -18,6 +18,11 @@ export interface KevApi {
   status(): { status: string; time: number; loot: number; alarms: number; stars: number[] };
   save(): unknown;
   player(): { x: number; y: number };
+  gadgets(): { pebbles: number; smoke: number };
+  /** Vrai tant que la boucle demande des images (faux onglet caché). */
+  loopActive(): boolean;
+  /** Taille du canvas et DPR effectif (vérification du plafond sur mobile). */
+  canvas(): { width: number; height: number; dpr: number };
 }
 
 export function installDebugApi(app: App): void {
@@ -39,5 +44,8 @@ export function installDebugApi(app: App): void {
     }),
     save: () => app.save.data,
     player: () => ({ ...app.game.player.pos }),
+    gadgets: () => ({ ...app.game.gadgets }),
+    loopActive: () => app.loop.active,
+    canvas: () => ({ width: app.renderer.canvas.width, height: app.renderer.canvas.height, dpr: app.renderer.dpr }),
   };
 }

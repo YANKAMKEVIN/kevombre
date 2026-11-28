@@ -127,7 +127,7 @@ export class Game {
   step(input: SimInput, dt: number): void {
     if (this.status !== 'playing') return;
     this.stats.time += dt;
-    this.noises = [];
+    this.noises.length = 0;
     if (this.alarmTimer > 0) this.alarmTimer = Math.max(0, this.alarmTimer - dt);
 
     this.updateInteraction(input, dt);
@@ -246,8 +246,24 @@ export class Game {
     this.alarmTimer = ALARM_TIME;
   }
 
+  /** Contexte d'IA réutilisé à chaque pas (pas d'allocation dans la boucle chaude). */
+  private readonly ctx: GuardContext = {
+    grid: null as unknown as Grid,
+    rng: null as unknown as Rng,
+    dt: 0,
+    playerPos: { x: 0, y: 0 },
+    alarm: false,
+    emit: this.emit,
+  };
+
   private guardContext(dt: number): GuardContext {
-    return { grid: this.grid, rng: this.rng, dt, playerPos: this.player.pos, alarm: this.alarm, emit: this.emit };
+    const c = this.ctx;
+    c.grid = this.grid;
+    c.rng = this.rng;
+    c.dt = dt;
+    c.playerPos = this.player.pos;
+    c.alarm = this.alarm;
+    return c;
   }
 
   private updateGuards(dt: number): void {

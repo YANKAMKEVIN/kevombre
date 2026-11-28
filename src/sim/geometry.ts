@@ -63,10 +63,19 @@ export function wallsBetween(grid: Grid, a: Vec2, b: Vec2): number {
 
 /**
  * Polygone de visibilité en éventail : `rays` rayons répartis sur [a0, a0+span].
- * Renvoie un tableau plat [x0,y0,x1,y1,...] des extrémités.
+ * Renvoie un tableau plat [x0,y0,x1,y1,...] des extrémités. Le rendu passe un
+ * tampon `out` réutilisé d'une image à l'autre (aucune allocation par image).
  */
-export function visibilityFan(grid: Grid, origin: Vec2, a0: number, span: number, range: number, rays: number): Float32Array {
-  const out = new Float32Array((rays + 1) * 2);
+export function visibilityFan(
+  grid: Grid,
+  origin: Vec2,
+  a0: number,
+  span: number,
+  range: number,
+  rays: number,
+  out: Float32Array = new Float32Array((rays + 1) * 2),
+): Float32Array {
+  if (out.length < (rays + 1) * 2) throw new RangeError('visibilityFan : tampon trop petit');
   for (let i = 0; i <= rays; i++) {
     const a = a0 + (span * i) / rays;
     const dx = Math.cos(a);
