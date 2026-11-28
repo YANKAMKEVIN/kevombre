@@ -8,6 +8,7 @@ import { ctx2d, makeCanvas } from './canvas';
 import { Fx } from './fx';
 import { LightLayer, type View } from './lightLayer';
 import { PAL, rgba } from './palette';
+import { SmokePainter } from './smoke';
 import { drawCamera, drawExit, drawGuard, drawLoot, drawPlayer, drawSuspicion, drawSwitch, guardColor } from './sprites';
 
 export interface RenderOptions {
@@ -22,6 +23,7 @@ export interface RenderOptions {
 export class Renderer {
   readonly g: CanvasRenderingContext2D;
   readonly fx = new Fx();
+  private readonly smoke = new SmokePainter();
   private bake: HTMLCanvasElement | null = null;
   private bakeKey = '';
   private light = new LightLayer();
@@ -196,21 +198,7 @@ export class Renderer {
       g.arc(x, y - h, 0.07, 0, Math.PI * 2);
       g.fill();
     }
-    for (const s of game.smokes) {
-      const life = s.ttl / s.maxTtl;
-      for (let i = 0; i < 14; i++) {
-        const a = i * 2.4 + t * 0.3 * (i % 2 ? 1 : -1);
-        const r = s.radius * (0.25 + ((i * 37) % 10) / 14) * Math.min(1, (1 - life) * 6);
-        const px = s.pos.x + Math.cos(a) * r * 0.7;
-        const py = s.pos.y + Math.sin(a) * r * 0.6;
-        const pr = s.radius * 0.55;
-        const grad = g.createRadialGradient(px, py, 0, px, py, pr);
-        grad.addColorStop(0, `rgba(170,176,205,${0.32 * Math.min(1, life * 3)})`);
-        grad.addColorStop(1, 'rgba(170,176,205,0)');
-        g.fillStyle = grad;
-        g.fillRect(px - pr, py - pr, pr * 2, pr * 2);
-      }
-    }
+    this.smoke.draw(g, game.smokes, t);
   }
 
   private drawCones(game: Game): void {
