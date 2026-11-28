@@ -29,7 +29,10 @@ test.beforeEach(async ({ page }) => {
   // Le canvas couvre tout l'écran (un masque cacherait l'interface) : on le rend invisible.
   await page.addStyleTag({
     content:
-      'canvas.game { visibility: hidden !important; } *, *::before, *::after { animation: none !important; transition: none !important; }',
+      'canvas.game { visibility: hidden !important; } *, *::before, *::after { animation: none !important; transition: none !important; }' +
+      // Sous-titres des cartes sur une ligne : un pixel de largeur de texte en plus ou en moins
+      // (rendu des polices de la CI) ne doit pas changer les retours à la ligne.
+      ' .card-sub { white-space: nowrap; overflow: hidden; }',
   });
 });
 

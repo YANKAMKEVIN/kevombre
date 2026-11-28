@@ -1,7 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const exe = process.env.PW_CHROMIUM_PATH;
-const launchOptions = exe ? { executablePath: exe } : {};
+// Rendu du texte sans hinting : mêmes largeurs de texte sur le poste local et sur la CI
+// (sinon les retours à la ligne diffèrent et les captures de référence divergent).
+const args = ['--font-render-hinting=none'];
+const launchOptions = exe ? { executablePath: exe, args } : { args };
 // Port configurable : plusieurs projets peuvent tourner en parallèle sur la même machine.
 const port = Number(process.env.PW_PORT ?? 4173);
 
