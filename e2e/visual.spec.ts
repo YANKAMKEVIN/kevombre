@@ -17,7 +17,8 @@ async function shot(page: Page, name: string): Promise<void> {
   await ready(page);
   // Souris hors de l'interface : aucun bouton survolé.
   await page.mouse.move(1, 1);
-  await expect(page).toHaveScreenshot(`${name}.png`);
+  // Le cadenas 🔒 dépend de la police emoji du système (absente ici, en couleur sur la CI) : masqué.
+  await expect(page).toHaveScreenshot(`${name}.png`, { mask: [page.locator('.card.locked .card-time')] });
 }
 
 test.beforeEach(async ({ page }) => {
