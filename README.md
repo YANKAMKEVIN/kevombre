@@ -14,6 +14,9 @@ Jouable sur ordinateur (clavier + souris) et sur mobile (joystick tactile).
 - **Gardes** : ronde, soupçon (jauge « ? »), enquête, alerte (« ! »), fouille, retour. Les caméras appellent du renfort.
 - **Outils** : cailloux (diversion), fumigènes (coupent les lignes de vue), crochetage, interrupteurs, neutralisation de dos.
 - **Étoiles** : évasion, tout le butin, aucune alarme. Rangs Apprenti → Spectre.
+- **Rejeux** : après chaque casse (réussi ou non), « Exporter le rejeu » télécharge la partie en fichier JSON.
+  Sur la carte, « Regarder un rejeu… » la rejoue en direct puis vérifie qu'elle est identique au pas près
+  (« Rejeu fidèle »). Regarder un rejeu ne modifie jamais la progression.
 
 ### Commandes
 
@@ -33,7 +36,9 @@ Jouable sur ordinateur (clavier + souris) et sur mobile (joystick tactile).
   `bot/` (IA joueuse), `render/` (décor cuit, lumière, sprites, effets), `ui/`, `input/`, `audio/`, `save/`.
 - Simulation déterministe à pas fixe (60 Hz), découplée du rendu.
 - Sauvegarde versionnée : enveloppe avec somme de contrôle, migrations, copie de secours, validation stricte.
-- Perf mobile : décor pré-cuit, calque d'obscurité à demi-résolution, polygones de lumière mis en cache, DPR plafonné.
+- Perf mobile : décor pré-cuit, calque d'obscurité à demi-résolution, polygones de lumière mis en cache, DPR plafonné,
+  fumée dessinée à partir d'une bouffée cuite une seule fois (aucun dégradé recréé par image).
+- Polices embarquées (Cinzel, Manrope, sous-ensemble latin) : le jeu marche hors ligne et s'affiche partout pareil.
 
 ### Qualité
 
@@ -53,6 +58,11 @@ npm run e2e        # Playwright : desktop + mobile, parcours complet par le bot 
   en test unitaire headless et dans le vrai navigateur.
 - **E2E mobile** : vrais événements tactiles (joystick, deux doigts, visée par tap), onglet caché, plafond DPR,
   `localStorage` indisponible.
+- **Captures de référence** (`e2e/visual.spec.ts`, images dans `e2e/captures/`) : 12 écrans comparés sur desktop
+  et Pixel 7 (tolérance 1 % des pixels), canvas vivant caché. Après un changement visuel voulu :
+  `npx playwright test visual --update-snapshots`, puis relire les images avant de les committer.
+- **Non vérifié automatiquement** : la fluidité (images par seconde) sur un vrai téléphone. Les tests garantissent
+  l'absence d'allocation dans les chemins chauds et le plafond de résolution, pas un nombre d'images par seconde.
 - **CI bloquante** : la publication sur GitHub Pages n'a lieu que si tout passe.
 
 ## Développement
