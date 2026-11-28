@@ -257,6 +257,17 @@ export class App {
 
   private newRecord = false;
 
+  /**
+   * Mode vitrine : le niveau vit en arrière-plan des menus. Jamais pendant une partie,
+   * y compris dans les Options ouvertes depuis la pause (sinon la partie avançait en douce
+   * et le joueur était téléporté hors de la carte).
+   */
+  private get attract(): boolean {
+    const s = this.state;
+    if (s === 'options') return this.optionsReturn !== 'paused';
+    return s === 'title' || s === 'levels' || s === 'brief' || s === 'finale';
+  }
+
   private step(dt: number): void {
     const g = this.game;
     if (this.state === 'playing') {
@@ -264,7 +275,7 @@ export class App {
       g.step(input, dt);
       if (g.status === 'caught') this.onCaught();
       else if (g.status === 'escaped') this.onEscaped();
-    } else if (this.state !== 'paused' && this.state !== 'caught' && this.state !== 'result') {
+    } else if (this.attract) {
       // Écrans de menu : le niveau vit en arrière-plan (gardes en ronde).
       g.step(idleInput(), dt);
       g.player.pos = { x: -50, y: -50 };
@@ -314,7 +325,7 @@ export class App {
   private frame(dt: number): void {
     const g = this.game;
     for (const e of g.drainEvents()) this.dispatch(e);
-    const attract = this.state !== 'playing' && this.state !== 'paused' && this.state !== 'caught' && this.state !== 'result';
+    const attract = this.attract;
     const aim = this.input.aiming ? (this.input.cursor ?? null) : null;
     this.renderer.render(g, this.state === 'paused' ? 0 : dt, {
       aim,
