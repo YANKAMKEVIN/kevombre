@@ -19,6 +19,10 @@ export interface Replay {
   seed: number;
   dt: number;
   runs: ReplayRun[];
+  /** Empreinte de l'état final (facultative) : permet de vérifier qu'un rejeu importé est fidèle. */
+  hash?: string;
+  /** Issue de la partie enregistrée (facultative, informative). */
+  outcome?: 'escaped' | 'caught';
 }
 
 const sameInput = (a: SimInput, b: SimInput): boolean =>
@@ -57,6 +61,41 @@ export class ReplayRecorder {
   }
 }
 
+/** Lecture pas à pas d'un rejeu (pour le regarder en direct dans le jeu). */
+export class ReplayPlayer {
+  private run = 0;
+  private k = 0;
+  constructor(readonly replay: Replay) {}
+
+  /** Entrée du pas suivant, ou `null` quand le rejeu est épuisé. */
+  next(): SimInput | null {
+    const runs = this.replay.runs;
+    while (this.run < runs.length && this.k >= runs[this.run]!.n) {
+      this.run++;
+      this.k = 0;
+    }
+    if (this.run >= runs.length) return null;
+    this.k++;
+    return runs[this.run]!.input;
+  }
+
+  get done(): boolean {
+    const runs = this.replay.runs;
+    return this.run >= runs.length || (this.run === runs.length - 1 && this.k >= runs[this.run]!.n);
+  }
+}
+
+/** Texte du fichier exporté : le rejeu, plus l'empreinte et l'issue de la partie. */
+export function serializeReplay(replay: Replay, game: Game): string {
+  const outcome = game.status === 'escaped' || game.status === 'caught' ? game.status : undefined;
+  return JSON.stringify({ ...replay, hash: stateHash(game), ...(outcome ? { outcome } : {}) });
+}
+
+/** Taille maximale d'un fichier de rejeu accepté (une partie d'une heure tient en bien moins). */
+export const MAX_REPLAY_BYTES = 2_000_000;
+/** Durée maximale rejouée (en pas) : un fichier fabriqué ne doit pas bloquer le jeu. */
+export const MAX_REPLAY_STEPS = 60 * 60 * 60;
+
 /** Rejoue les entrées sur une partie neuve (même niveau, même graine). */
 export function playReplay(game: Game, replay: Replay): void {
   for (const r of replay.runs) {
@@ -69,6 +108,7 @@ export function playReplay(game: Game, replay: Replay): void {
 
 /** Valide la forme d'un rejeu chargé depuis du JSON (rejette tout ce qui est douteux). */
 export function parseReplay(text: string): Replay | null {
+  if (text.length > MAX_REPLAY_BYTES) return null;
   let raw: unknown;
   try {
     raw = JSON.parse(text);
@@ -79,12 +119,17 @@ export function parseReplay(text: string): Replay | null {
   const r = raw as Record<string, unknown>;
   if (r.v !== 1 || typeof r.level !== 'string' || !Number.isInteger(r.seed) || typeof r.dt !== 'number' || !(r.dt > 0))
     return null;
-  if (!Array.isArray(r.runs)) return null;
+  if (!Array.isArray(r.runs) || r.runs.length === 0) return null;
+  if (r.hash !== undefined && (typeof r.hash !== 'string' || !/^[0-9a-f]{8}$/.test(r.hash))) return null;
+  if (r.outcome !== undefined && r.outcome !== 'escaped' && r.outcome !== 'caught') return null;
+  let steps = 0;
   const num = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
   for (const run of r.runs as unknown[]) {
     if (!run || typeof run !== 'object') return null;
     const { n, input } = run as { n: unknown; input: unknown };
     if (!Number.isInteger(n) || (n as number) < 1 || !input || typeof input !== 'object') return null;
+    steps += n as number;
+    if (steps > MAX_REPLAY_STEPS) return null;
     const i = input as Record<string, unknown>;
     const mv = i.move as Record<string, unknown> | undefined;
     if (!mv || !num(mv.x) || !num(mv.y)) return null;

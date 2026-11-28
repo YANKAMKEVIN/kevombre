@@ -13,8 +13,12 @@ export interface KevApi {
   state(): string;
   level(): number;
   levels(): number;
+  /** Identifiant du casse n° i (noms de fichiers de rejeu). */
+  levelId(i: number): string;
   start(index: number, seed?: number): void;
   bot(on: boolean, speed?: number): void;
+  /** Change la vitesse de la boucle sans toucher au bot. */
+  speed(n: number): void;
   status(): { status: string; time: number; loot: number; alarms: number; stars: number[] };
   save(): unknown;
   player(): { x: number; y: number };
@@ -30,10 +34,14 @@ export function installDebugApi(app: App): void {
     state: () => app.state,
     level: () => app.levelIndex,
     levels: () => LEVELS.length,
+    levelId: (i) => LEVELS[i]!.id,
     start: (i, seed) => app.startLevel(i, seed),
     bot: (on, speed = 1) => {
       app.bot = on ? new InfiltrationBot(app.game) : null;
       app.loop.speed = speed;
+    },
+    speed: (n) => {
+      app.loop.speed = n;
     },
     status: () => ({
       status: app.game.status,
