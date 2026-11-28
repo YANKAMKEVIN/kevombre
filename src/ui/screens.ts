@@ -31,7 +31,7 @@ export function titleScreen(canContinue: boolean): string {
   </section>`;
 }
 
-export function levelsScreen(levels: readonly LevelDef[], save: SaveStore): string {
+export function levelsScreen(levels: readonly LevelDef[], save: SaveStore, notice = ''): string {
   const ids = levels.map((l) => l.id);
   const cards = levels
     .map((l, i) => {
@@ -55,7 +55,11 @@ export function levelsScreen(levels: readonly LevelDef[], save: SaveStore): stri
       <h2>Les casses</h2>
       <span class="total">★ ${total}/${levels.length * 3}</span>
     </header>
+    ${notice ? `<p class="notice" role="alert" data-testid="notice">${escapeHtml(notice)}</p>` : ''}
     <div class="cards">${cards}</div>
+    <div class="row replay-row">
+      <button class="btn small ghost" data-action="import-replay" data-testid="import-replay">Regarder un rejeu</button>
+    </div>
   </section>`;
 }
 
@@ -94,7 +98,27 @@ export function pauseScreen(): string {
   </section>`;
 }
 
-export function caughtScreen(): string {
+export interface ReplayInfo {
+  /** Vrai si la partie affichée était un rejeu importé. */
+  watching: boolean;
+  check: 'faithful' | 'diverged' | 'unknown';
+}
+
+/** Bouton d'export et, après un rejeu regardé, le verdict de vérification. */
+export function replayBlock(info: ReplayInfo): string {
+  const verdict =
+    info.check === 'faithful'
+      ? '<p class="replay-check ok" data-testid="replay-check">✓ Rejeu fidèle : même partie, au pas près.</p>'
+      : info.check === 'diverged'
+        ? '<p class="replay-check bad" data-testid="replay-check">✗ Le rejeu a divergé (fichier modifié ou autre version du jeu).</p>'
+        : '';
+  return `${info.watching ? '<div class="panel-num">Rejeu</div>' : ''}${verdict}
+      <button class="btn small ghost" data-action="export-replay" data-testid="export-replay">Exporter le rejeu</button>`;
+}
+
+const NO_REPLAY: ReplayInfo = { watching: false, check: 'unknown' };
+
+export function caughtScreen(replay: ReplayInfo = NO_REPLAY): string {
   return `
   <section class="screen caught-screen" data-screen="caught">
     <div class="panel narrow danger">
@@ -103,11 +127,18 @@ export function caughtScreen(): string {
       <p class="sub">Un garde vous a attrapé. L’ombre ne pardonne pas l’impatience.</p>
       <button class="btn primary" data-action="restart" data-testid="retry">Réessayer</button>
       <button class="btn ghost" data-action="levels">Carte</button>
+      ${replayBlock(replay)}
     </div>
   </section>`;
 }
 
-export function resultScreen(level: LevelDef, r: HeistResult, hasNext: boolean, newRecord: boolean): string {
+export function resultScreen(
+  level: LevelDef,
+  r: HeistResult,
+  hasNext: boolean,
+  newRecord: boolean,
+  replay: ReplayInfo = NO_REPLAY,
+): string {
   return `
   <section class="screen result-screen" data-screen="result">
     <div class="panel with-portrait">
@@ -131,6 +162,7 @@ export function resultScreen(level: LevelDef, r: HeistResult, hasNext: boolean, 
         <button class="btn ghost" data-action="restart">Rejouer</button>
         ${hasNext ? '<button class="btn primary" data-action="next" data-testid="next">Casse suivant</button>' : '<button class="btn primary" data-action="finale" data-testid="next">Épilogue</button>'}
       </div>
+      ${replayBlock(replay)}
     </div>
   </section>`;
 }

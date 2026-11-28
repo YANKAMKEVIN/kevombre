@@ -6,7 +6,7 @@ function watchErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
-    if (m.type() === 'error' && !m.text().includes('fonts.g')) errors.push(m.text());
+    if (m.type() === 'error') errors.push(m.text());
   });
   return errors;
 }
@@ -133,4 +133,21 @@ test('relancer juste après la fin ne ramène pas l’ancien écran de résultat
   await page.waitForTimeout(1200);
   expect(await state(page)).toBe('playing');
   expect(await page.evaluate(() => window.__kev!.level())).toBe(1);
+});
+
+test('les Options ouvertes depuis la pause figent la partie (ni temps ni joueur ne bougent)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'logique indépendante de l’appareil');
+  await page.goto('/');
+  await page.evaluate(() => window.__kev!.start(0, 1));
+  await page.waitForTimeout(300);
+  await page.getByTestId('pause').click();
+  const before = await page.evaluate(() => ({ p: window.__kev!.player(), t: window.__kev!.status().time }));
+  await page.getByRole('button', { name: 'Options' }).click();
+  await expect(page.locator('[data-screen=options]')).toBeVisible();
+  await page.waitForTimeout(1000);
+  await page.getByRole('button', { name: 'Retour', exact: true }).click();
+  expect(await state(page)).toBe('paused');
+  const after = await page.evaluate(() => ({ p: window.__kev!.player(), t: window.__kev!.status().time }));
+  // Avant correction : la partie avançait en arrière-plan et le joueur partait en (-50, -50).
+  expect(after).toEqual(before);
 });

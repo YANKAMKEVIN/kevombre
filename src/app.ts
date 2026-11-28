@@ -1,11 +1,13 @@
 import { AudioEngine } from './audio/audio';
 import { InfiltrationBot } from './bot/bot';
-import { FixedLoop } from './core/loop';
+import { FixedLoop, SIM_DT } from './core/loop';
 import { InputState } from './input/input';
 import { TouchControls } from './input/touch';
 import { Renderer } from './render/renderer';
+import { downloadText, ReplayDesk, ReplayDom, type ReplayCheck } from './replays';
 import { SaveStore, type StorageLike } from './save/save';
 import { Game } from './sim/game';
+import type { Replay } from './sim/replay';
 import { scoreHeist, type HeistResult } from './sim/score';
 import { idleInput, type GameEvent } from './sim/types';
 import { Hud } from './ui/hud';
@@ -40,6 +42,12 @@ export class App {
   levelIndex = 0;
   lastResult: HeistResult | null = null;
   bot: InfiltrationBot | null = null;
+  /** Enregistrement de la partie en cours, ou lecture d'un rejeu importé. */
+  readonly replays = new ReplayDesk();
+  replayCheck: ReplayCheck = 'unknown';
+  /** Message à afficher une fois sur la carte des casses (import refusé…). */
+  private notice = '';
+  private readonly replayDom: ReplayDom;
   private ui: HTMLElement;
   private optionsReturn: AppState = 'title';
   private attempt = 0;
@@ -60,6 +68,7 @@ export class App {
     this.ui = document.createElement('div');
     this.ui.className = 'ui';
     root.appendChild(this.ui);
+    this.replayDom = new ReplayDom(root, (text) => this.importReplay(text));
     this.game = new Game(parseLevel(LEVELS[0]!), 7);
     this.applySettings();
     this.bindEvents(canvas);
@@ -116,6 +125,7 @@ export class App {
     });
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('resize', () => this.renderer.resize());
+
     document.addEventListener('click', (e) => {
       const el = (e.target as HTMLElement).closest<HTMLElement>('[data-action]');
       if (!el) return;
@@ -179,6 +189,12 @@ export class App {
       case 'back':
         this.show(this.optionsReturn === 'options' ? 'title' : this.optionsReturn);
         break;
+      case 'export-replay':
+        this.exportReplay();
+        break;
+      case 'import-replay':
+        this.replayDom.pickFile();
+        break;
       case 'reset-save':
         this.save.reset();
         this.applySettings();
@@ -195,17 +211,47 @@ export class App {
   }
 
   startLevel(index: number, seed?: number): void {
+    this.attempt++;
+    const s = seed ?? 1000 + this.attempt;
+    this.replays.record(LEVELS[index]!.id, s, SIM_DT);
+    this.begin(index, s);
+    this.hud.toast(LEVELS[index]!.brief[0] ?? '', 4);
+  }
+
+  /** Regarde un rejeu importé (la progression n'est pas modifiée). */
+  watchReplay(replay: Replay, index: number): void {
+    this.bot = null;
+    this.replays.watch(replay);
+    this.begin(index, replay.seed);
+    this.hud.toast('Rejeu : regardez la partie. Échap pour la pause.', 4);
+  }
+
+  /** Lit un fichier de rejeu : le regarde s'il est valide, sinon explique pourquoi sur la carte. */
+  importReplay(text: string): void {
+    const r = ReplayDesk.parse(text, LEVELS);
+    if (r.ok) this.watchReplay(r.replay, r.levelIndex);
+    else {
+      this.notice = r.error;
+      this.show('levels');
+    }
+  }
+
+  private exportReplay(): void {
+    const text = this.replays.exportText(this.game);
+    if (text) downloadText(ReplayDesk.fileName(LEVELS[this.levelIndex]!.id), text);
+  }
+
+  private begin(index: number, seed: number): void {
     this.cancelPending();
     this.levelIndex = index;
-    this.attempt++;
-    this.game = new Game(parseLevel(LEVELS[index]!), seed ?? 1000 + this.attempt);
+    this.replayCheck = 'unknown';
+    this.game = new Game(parseLevel(LEVELS[index]!), seed);
     this.renderer.resetCamera(this.game);
     this.renderer.fx.ripples = [];
     this.input.clear();
     this.hud.reset();
     if (this.bot) this.bot = new InfiltrationBot(this.game);
     this.show('playing');
-    this.hud.toast(LEVELS[index]!.brief[0] ?? '', 4);
   }
 
   pause(): void {
@@ -236,19 +282,24 @@ export class App {
     this.state = state;
     const playing = state === 'playing';
     this.hud.root.style.display = playing ? '' : 'none';
-    this.touch.setVisible(playing && matchMedia('(pointer: coarse)').matches);
+    this.touch.setVisible(playing && !this.replays.watching && matchMedia('(pointer: coarse)').matches);
     document.body.dataset.state = state;
+    if (state === 'title' || state === 'levels' || state === 'brief' || state === 'finale') this.replays.stop();
+    this.replayDom.badge.hidden = !this.replays.watching || (!playing && state !== 'paused');
+    const replay = { watching: this.replays.watching, check: this.replayCheck };
+    const notice = this.notice;
+    this.notice = '';
     const total = LEVELS.reduce((s, l) => s + this.save.record(l.id).stars, 0);
     const html: Record<AppState, string> = {
       title: S.titleScreen(Object.keys(this.save.data.levels).length > 0),
-      levels: S.levelsScreen(LEVELS, this.save),
+      levels: S.levelsScreen(LEVELS, this.save, notice),
       brief: S.briefScreen(LEVELS[this.levelIndex]!, this.levelIndex),
       options: S.optionsScreen(this.save),
       playing: '',
       paused: S.pauseScreen(),
-      caught: S.caughtScreen(),
+      caught: S.caughtScreen(replay),
       result: this.lastResult
-        ? S.resultScreen(LEVELS[this.levelIndex]!, this.lastResult, this.levelIndex < LEVELS.length - 1, this.newRecord)
+        ? S.resultScreen(LEVELS[this.levelIndex]!, this.lastResult, this.levelIndex < LEVELS.length - 1, this.newRecord, replay)
         : '',
       finale: S.finaleScreen(total, LEVELS.length * 3),
     };
@@ -257,14 +308,31 @@ export class App {
 
   private newRecord = false;
 
+  /**
+   * Mode vitrine : le niveau vit en arrière-plan des menus. Jamais pendant une partie,
+   * y compris dans les Options ouvertes depuis la pause (sinon la partie avançait en douce
+   * et le joueur était téléporté hors de la carte).
+   */
+  private get attract(): boolean {
+    const s = this.state;
+    if (s === 'options') return this.optionsReturn !== 'paused';
+    return s === 'title' || s === 'levels' || s === 'brief' || s === 'finale';
+  }
+
   private step(dt: number): void {
     const g = this.game;
     if (this.state === 'playing') {
-      const input = this.bot ? this.bot.next(dt) : this.input.sample();
-      g.step(input, dt);
+      const input = this.replays.input(() => (this.bot ? this.bot.next(dt) : this.input.sample()));
+      if (!input) {
+        // Rejeu tronqué : il s'arrête avant la fin de la partie.
+        this.notice = 'Le rejeu s’arrête avant la fin du casse.';
+        this.show('levels');
+        return;
+      }
+      g.step(input, this.replays.watchedReplay?.dt ?? dt);
       if (g.status === 'caught') this.onCaught();
       else if (g.status === 'escaped') this.onEscaped();
-    } else if (this.state !== 'paused' && this.state !== 'caught' && this.state !== 'result') {
+    } else if (this.attract) {
       // Écrans de menu : le niveau vit en arrière-plan (gardes en ronde).
       g.step(idleInput(), dt);
       g.player.pos = { x: -50, y: -50 };
@@ -272,6 +340,7 @@ export class App {
   }
 
   private onCaught(): void {
+    this.replayCheck = this.replays.finish(this.game);
     this.vibrate([60, 40, 120]);
     this.state = 'caught';
     this.showLater('caught', 700);
@@ -280,9 +349,12 @@ export class App {
   private onEscaped(): void {
     const def = LEVELS[this.levelIndex]!;
     const r = scoreHeist(this.game);
+    const watching = this.replays.watching;
+    this.replayCheck = this.replays.finish(this.game);
     const prev = this.save.record(def.id).bestTime;
-    this.newRecord = prev === null || r.time < prev;
-    this.save.submit(def.id, r);
+    this.newRecord = !watching && (prev === null || r.time < prev);
+    // Un rejeu regardé ne compte pas dans la progression.
+    if (!watching) this.save.submit(def.id, r);
     this.lastResult = r;
     this.vibrate([30, 30, 30]);
     this.state = 'result';
@@ -314,7 +386,7 @@ export class App {
   private frame(dt: number): void {
     const g = this.game;
     for (const e of g.drainEvents()) this.dispatch(e);
-    const attract = this.state !== 'playing' && this.state !== 'paused' && this.state !== 'caught' && this.state !== 'result';
+    const attract = this.attract;
     const aim = this.input.aiming ? (this.input.cursor ?? null) : null;
     this.renderer.render(g, this.state === 'paused' ? 0 : dt, {
       aim,
