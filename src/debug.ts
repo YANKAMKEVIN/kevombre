@@ -1,4 +1,4 @@
-import type { App } from './app';
+import type { App, AppState } from './app';
 import { InfiltrationBot } from './bot/bot';
 import { LEVELS } from './world/levels';
 
@@ -17,6 +17,8 @@ export interface KevApi {
   levelId(i: number): string;
   start(index: number, seed?: number): void;
   bot(on: boolean, speed?: number): void;
+  /** Affiche directement un écran (captures de référence). */
+  show(state: AppState): void;
   /** Change la vitesse de la boucle sans toucher au bot. */
   speed(n: number): void;
   status(): { status: string; time: number; loot: number; alarms: number; stars: number[] };
@@ -40,6 +42,7 @@ export function installDebugApi(app: App): void {
       app.bot = on ? new InfiltrationBot(app.game) : null;
       app.loop.speed = speed;
     },
+    show: (st) => app.show(st),
     speed: (n) => {
       app.loop.speed = n;
     },
