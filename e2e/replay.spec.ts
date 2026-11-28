@@ -145,3 +145,31 @@ test.describe('rejeux depuis l’interface', () => {
 function idle(): object {
   return { move: { x: 0, y: 0 }, run: false, sneak: false, interact: false, throwAt: null, smoke: false };
 }
+
+test('mobile : pendant un rejeu, le badge ne chevauche pas le HUD et les commandes tactiles sont cachées', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'profil mobile uniquement');
+  await page.goto('/');
+  const level = await page.evaluate(() => window.__kev!.levelId(0));
+  const input = { move: { x: 0, y: 1 }, run: false, sneak: false, interact: false, throwAt: null, smoke: false };
+  await page.getByTestId('levels').tap();
+  await page.getByTestId('replay-file').setInputFiles({
+    name: 'r.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ v: 1, level, seed: 1, dt: 1 / 60, runs: [{ n: 6000, input }] })),
+  });
+  await expect(page.locator('.replay-badge')).toBeVisible();
+  await expect(page.getByTestId('btn-action')).toBeHidden();
+  const badge = (await page.locator('.replay-badge').boundingBox())!;
+  for (const sel of ['.hud-tl', '.hud-tr', '.hud-vis']) {
+    const box = (await page.locator(sel).first().boundingBox())!;
+    const overlap =
+      badge.x < box.x + box.width &&
+      box.x < badge.x + badge.width &&
+      badge.y < box.y + box.height &&
+      box.y < badge.y + badge.height;
+    expect(overlap, `badge sur ${sel}`).toBe(false);
+  }
+});

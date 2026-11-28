@@ -948,3 +948,12 @@ canvas.game {
 .replay-badge[hidden] {
   display: none;
 }
+@media (max-width: 600px) {
+  /* Sur téléphone, le haut de l'écran est occupé par le HUD : le badge passe sous le chrono. */
+  .replay-badge {
+    top: calc(104px + var(--safe-t));
+    left: auto;
+    right: 16px;
+    transform: none;
+  }
+}

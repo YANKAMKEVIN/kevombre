@@ -282,7 +282,7 @@ export class App {
     this.state = state;
     const playing = state === 'playing';
     this.hud.root.style.display = playing ? '' : 'none';
-    this.touch.setVisible(playing && matchMedia('(pointer: coarse)').matches);
+    this.touch.setVisible(playing && !this.replays.watching && matchMedia('(pointer: coarse)').matches);
     document.body.dataset.state = state;
     if (state === 'title' || state === 'levels' || state === 'brief' || state === 'finale') this.replays.stop();
     this.replayDom.badge.hidden = !this.replays.watching || (!playing && state !== 'paused');
