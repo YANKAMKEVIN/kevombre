@@ -99,3 +99,38 @@ test('une sauvegarde corrompue ne casse pas le jeu', async ({ page }) => {
   await expect(page.getByTestId('play')).toHaveText(/Jouer/);
   expect(errors).toEqual([]);
 });
+
+test('localStorage indisponible : le jeu démarre et se joue quand même', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new DOMException('bloqué', 'SecurityError');
+      },
+    });
+  });
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await expect(page.getByTestId('play')).toHaveText(/Jouer/);
+  await page.evaluate(() => window.__kev!.start(0, 1));
+  expect(await state(page)).toBe('playing');
+  expect(errors).toEqual([]);
+});
+
+test('relancer juste après la fin ne ramène pas l’ancien écran de résultat', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'logique indépendante de l’appareil');
+  await page.goto('/');
+  await page.evaluate(() => {
+    window.__kev!.start(0, 1);
+    window.__kev!.bot(true, 16);
+  });
+  await page.waitForFunction(() => ['result', 'caught'].includes(window.__kev!.state()), undefined, { timeout: 120_000 });
+  // Relance immédiate, avant l'affichage différé de l'écran de fin.
+  await page.evaluate(() => {
+    window.__kev!.bot(false, 1);
+    window.__kev!.start(1, 1);
+  });
+  await page.waitForTimeout(1200);
+  expect(await state(page)).toBe('playing');
+  expect(await page.evaluate(() => window.__kev!.level())).toBe(1);
+});

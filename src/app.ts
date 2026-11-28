@@ -43,6 +43,8 @@ export class App {
   private ui: HTMLElement;
   private optionsReturn: AppState = 'title';
   private attempt = 0;
+  /** Écran de fin affiché avec un léger délai (annulé si on relance entre-temps). */
+  private pendingScreen: number | null = null;
 
   constructor(root: HTMLElement) {
     const canvas = document.createElement('canvas');
@@ -67,6 +69,7 @@ export class App {
     );
     this.show('title');
     this.loop.start();
+    this.loop.setSuspended(document.hidden);
   }
 
   private applySettings(): void {
@@ -100,6 +103,8 @@ export class App {
     });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.state === 'playing') this.pause();
+      // Onglet caché : plus aucune image ni pas de simulation.
+      this.loop.setSuspended(document.hidden);
     });
     canvas.addEventListener('mousemove', (e) => {
       this.input.cursor = this.renderer.screenToWorld(e.clientX, e.clientY);
@@ -190,6 +195,7 @@ export class App {
   }
 
   startLevel(index: number, seed?: number): void {
+    this.cancelPending();
     this.levelIndex = index;
     this.attempt++;
     this.game = new Game(parseLevel(LEVELS[index]!), seed ?? 1000 + this.attempt);
@@ -212,7 +218,21 @@ export class App {
     if (this.state === 'paused') this.show('playing');
   }
 
+  private showLater(state: AppState, ms: number): void {
+    this.cancelPending();
+    this.pendingScreen = window.setTimeout(() => {
+      this.pendingScreen = null;
+      this.show(state);
+    }, ms);
+  }
+
+  private cancelPending(): void {
+    if (this.pendingScreen !== null) window.clearTimeout(this.pendingScreen);
+    this.pendingScreen = null;
+  }
+
   show(state: AppState): void {
+    this.cancelPending();
     this.state = state;
     const playing = state === 'playing';
     this.hud.root.style.display = playing ? '' : 'none';
@@ -253,8 +273,8 @@ export class App {
 
   private onCaught(): void {
     this.vibrate([60, 40, 120]);
-    window.setTimeout(() => this.show('caught'), 700);
     this.state = 'caught';
+    this.showLater('caught', 700);
   }
 
   private onEscaped(): void {
@@ -266,7 +286,7 @@ export class App {
     this.lastResult = r;
     this.vibrate([30, 30, 30]);
     this.state = 'result';
-    window.setTimeout(() => this.show('result'), 600);
+    this.showLater('result', 600);
   }
 
   private vibrate(p: number[]): void {

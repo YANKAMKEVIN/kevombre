@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BACKUP_KEY,
   checksum,
+  QUARANTINE_KEY,
   defaultSave,
   deserialize,
   sanitize,
@@ -116,5 +117,43 @@ describe('sauvegarde', () => {
     s.submit('a', { stars: 2, time: 10, ghost: false, allLoot: true });
     s.reset();
     expect(s.record('a').stars).toBe(0);
+  });
+  it('met de côté une sauvegarde illisible (version future) au lieu de l’écraser', () => {
+    const mem = new MemStorage();
+    const fut = JSON.parse(serialize(defaultSave()));
+    fut.v = SAVE_VERSION + 1;
+    const futureText = JSON.stringify(fut);
+    mem.setItem(SAVE_KEY, futureText);
+    const s = new SaveStore(mem);
+    expect(s.loadedFrom).toBe('default');
+    s.submit('a', { stars: 1, time: 10, ghost: false, allLoot: false });
+    expect(mem.getItem(QUARANTINE_KEY)).toBe(futureText);
+    expect(new SaveStore(mem).record('a').stars).toBe(1);
+    // La quarantaine n'est écrite qu'une fois : une seconde sauvegarde ne l'écrase pas.
+    mem.setItem(SAVE_KEY, '{cassé');
+    s.save();
+    expect(mem.getItem(QUARANTINE_KEY)).toBe(futureText);
+  });
+  it('résiste aux valeurs empoisonnées (prototype, NaN, Infinity)', () => {
+    const d = sanitize(
+      JSON.parse(
+        '{"levels":{"__proto__":{"stars":3},"galerie":{"stars":2,"bestTime":1e999}},"settings":{"music":null},"heists":1e999}',
+      ),
+    );
+    expect(Object.keys(d.levels)).toEqual(['galerie']);
+    expect(d.levels.galerie!.bestTime).toBeNull();
+    expect(d.settings.music).toBe(0.6);
+    expect(Number.isFinite(d.heists)).toBe(true);
+    expect(({} as Record<string, unknown>).stars).toBeUndefined();
+  });
+  it('un aller-retour complet passe par la migration puis se réécrit en version courante', () => {
+    const mem = new MemStorage();
+    const v1 = JSON.stringify({ stars: { galerie: 2 }, volume: 0.5 });
+    mem.setItem(SAVE_KEY, JSON.stringify({ v: 1, sum: checksum(v1), data: v1 }));
+    const s = new SaveStore(mem);
+    expect(s.record('galerie').stars).toBe(2);
+    s.save();
+    expect(JSON.parse(mem.getItem(SAVE_KEY)!).v).toBe(SAVE_VERSION);
+    expect(new SaveStore(mem).record('galerie').stars).toBe(2);
   });
 });

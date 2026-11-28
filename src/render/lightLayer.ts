@@ -23,6 +23,8 @@ export class LightLayer {
   private canvas = makeCanvas(1, 1);
   private g = ctx2d(this.canvas);
   private polys: Array<Float32Array | null> = [];
+  /** Polygones des lampes en coordonnées monde, construits une seule fois par changement d'éclairage. */
+  private worldPaths: Path2D[] = [];
   private version = -1;
   private readonly res = 0.5;
 
@@ -31,6 +33,15 @@ export class LightLayer {
 
   private rebuild(game: Game): void {
     this.polys = game.lamps.map((l) => visibilityFan(game.grid, l.pos, 0, Math.PI * 2, l.radius, 160));
+    this.worldPaths = this.polys.map((poly) => {
+      const p = new Path2D();
+      for (let i = 0; poly && i < poly.length; i += 2) {
+        if (i === 0) p.moveTo(poly[i]!, poly[i + 1]!);
+        else p.lineTo(poly[i]!, poly[i + 1]!);
+      }
+      p.closePath();
+      return p;
+    });
     this.version = game.lightVersion * 1000 + game.gridVersion;
     const { grid } = game;
     this.solidMask.width = grid.width;
@@ -69,14 +80,23 @@ export class LightLayer {
     return p;
   }
 
-  private cut(x: number, y: number, r: number, a: number, v: View, k: number, clip?: Path2D): void {
+  /** Applique un découpage défini en coordonnées monde (le clip est figé à l'appel). */
+  private static clipWorld(g: CanvasRenderingContext2D, path: Path2D, v: View, k: number): void {
+    const s = v.scale * k;
+    g.setTransform(s, 0, 0, s, -v.ox * s, -v.oy * s);
+    g.clip(path);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  private cut(x: number, y: number, r: number, a: number, v: View, k: number, clip?: Path2D, worldClip = false): void {
     const g = this.g;
     const sx = (x - v.ox) * v.scale * k;
     const sy = (y - v.oy) * v.scale * k;
     const sr = r * v.scale * k;
     if (clip) {
       g.save();
-      g.clip(clip);
+      if (worldClip) LightLayer.clipWorld(g, clip, v, k);
+      else g.clip(clip);
     }
     const grad = g.createRadialGradient(sx, sy, 0, sx, sy, sr);
     grad.addColorStop(0, `rgba(0,0,0,${a})`);
@@ -105,18 +125,14 @@ export class LightLayer {
     g.globalCompositeOperation = 'destination-out';
     const visible = (p: Vec2, r: number): boolean =>
       p.x + r > v.ox && p.y + r > v.oy && p.x - r < v.ox + v.w / v.scale && p.y - r < v.oy + v.h / v.scale;
-    const clips: Array<Path2D | null> = [];
-    game.lamps.forEach((l, i) => {
-      const poly = this.polys[i];
-      if (!l.on || !poly || !visible(l.pos, l.radius)) {
-        clips.push(null);
-        return;
-      }
-      const clip = this.path(poly, v, k);
-      clips.push(clip);
+    const lamps = game.lamps;
+    for (let i = 0; i < lamps.length; i++) {
+      const l = lamps[i]!;
+      const clip = this.worldPaths[i];
+      if (!l.on || !clip || !visible(l.pos, l.radius)) continue;
       const flicker = 1 - Math.max(0, Math.sin(t * 13 + i * 7) * Math.sin(t * 3.1 + i)) * 0.04;
-      this.cut(l.pos.x, l.pos.y, l.radius * 1.05, 0.97 * flicker, v, k, clip);
-    });
+      this.cut(l.pos.x, l.pos.y, l.radius * 1.05, 0.97 * flicker, v, k, clip, true);
+    }
     g.imageSmoothingEnabled = false;
     g.drawImage(
       this.solidMask,
@@ -142,9 +158,10 @@ export class LightLayer {
     // Halos colorés additifs (bloom bon marché).
     out.globalCompositeOperation = 'lighter';
     const [r, gr, b] = lampColor(hue);
-    game.lamps.forEach((l, i) => {
-      const clip = clips[i];
-      if (!l.on || !clip) return;
+    for (let i = 0; i < lamps.length; i++) {
+      const l = lamps[i]!;
+      const clip = this.worldPaths[i];
+      if (!l.on || !clip || !visible(l.pos, l.radius)) continue;
       const sx = (l.pos.x - v.ox) * v.scale;
       const sy = (l.pos.y - v.oy) * v.scale;
       const sr = l.radius * v.scale;
@@ -153,13 +170,11 @@ export class LightLayer {
       grad.addColorStop(0.45, `rgba(${r},${gr},${b},0.12)`);
       grad.addColorStop(1, 'rgba(0,0,0,0)');
       out.save();
-      out.scale(1 / k, 1 / k);
-      out.clip(clip);
-      out.scale(k, k);
+      LightLayer.clipWorld(out, clip, v, 1);
       out.fillStyle = grad;
       out.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
       out.restore();
-    });
+    }
     out.restore();
   }
 }

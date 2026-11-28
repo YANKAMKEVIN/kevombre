@@ -9,6 +9,8 @@ export const SAVE_VERSION = 2;
 // Clés historiques conservées : renommer effacerait la progression des joueurs.
 export const SAVE_KEY = 'kevombre.save';
 export const BACKUP_KEY = 'kevombre.save.bak';
+/** Sauvegarde illisible (corrompue ou d'une version future) mise de côté au lieu d'être écrasée. */
+export const QUARANTINE_KEY = 'kevombre.save.unreadable';
 
 export interface LevelRecord {
   stars: number;
@@ -177,6 +179,8 @@ export class SaveStore {
     try {
       const prev = this.read(SAVE_KEY);
       if (prev && deserialize(prev)) this.storage.setItem(BACKUP_KEY, prev);
+      // Ne jamais détruire ce qu'on ne sait pas lire (ex. sauvegarde d'une version plus récente du jeu).
+      else if (prev && this.read(QUARANTINE_KEY) === null) this.storage.setItem(QUARANTINE_KEY, prev);
       this.storage.setItem(SAVE_KEY, serialize(this.data));
       return true;
     } catch {

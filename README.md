@@ -40,12 +40,19 @@ Jouable sur ordinateur (clavier + souris) et sur mobile (joystick tactile).
 ```bash
 npm ci
 npm run check      # types + lint + tests unitaires + build
-npm run e2e        # Playwright : desktop + mobile, parcours complet par le bot
+npm run e2e        # Playwright : desktop + mobile, parcours complet par le bot (PW_PORT=5555 pour changer de port)
 ```
 
-- **Tests unitaires** (Vitest) : géométrie, A*, perception, IA des gardes, règles du jeu, sauvegarde, entrées, score, validation des niveaux.
+- **Tests unitaires** (Vitest) : géométrie, A*, lumière et ombres portées, bruit selon la surface et les murs, perception,
+  IA des gardes (rondes, enquête, alerte, fouille), caméras, crochetage/interrupteurs/neutralisation, score et rangs,
+  sauvegarde (corruption, migration, quarantaine), boucle à pas fixe (onglet caché), budget de performance.
+- **Solveur « fantôme »** : pour chaque casse, le bot trouve une partie 3 étoiles sans alarme ni garde en alerte.
+- **Rejeu déterministe** (`src/sim/replay.ts`) : les entrées sont enregistrées par plages ; rejouées avec la même graine,
+  elles redonnent exactement le même état (empreinte vérifiée).
 - **Campagne complète** : un bot d'infiltration (prédiction spatio-temporelle des regards, A*, fuite, diversion) réussit les 6 casses,
   en test unitaire headless et dans le vrai navigateur.
+- **E2E mobile** : vrais événements tactiles (joystick, deux doigts, visée par tap), onglet caché, plafond DPR,
+  `localStorage` indisponible.
 - **CI bloquante** : la publication sur GitHub Pages n'a lieu que si tout passe.
 
 ## Développement
