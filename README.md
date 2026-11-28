@@ -15,7 +15,7 @@ Jouable sur ordinateur (clavier + souris) et sur mobile (joystick tactile).
 - **Outils** : cailloux (diversion), fumigènes (coupent les lignes de vue), crochetage, interrupteurs, neutralisation de dos.
 - **Étoiles** : évasion, tout le butin, aucune alarme. Rangs Apprenti → Spectre.
 - **Rejeux** : après chaque casse (réussi ou non), « Exporter le rejeu » télécharge la partie en fichier JSON.
-  Sur la carte, « Regarder un rejeu… » la rejoue en direct puis vérifie qu'elle est identique au pas près
+  Sur la carte, « Regarder un rejeu » la rejoue en direct puis vérifie qu'elle est identique au pas près
   (« Rejeu fidèle »). Regarder un rejeu ne modifie jamais la progression.
 
 ### Commandes

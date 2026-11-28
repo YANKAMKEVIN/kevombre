@@ -58,7 +58,7 @@ export function levelsScreen(levels: readonly LevelDef[], save: SaveStore, notic
     ${notice ? `<p class="notice" role="alert" data-testid="notice">${escapeHtml(notice)}</p>` : ''}
     <div class="cards">${cards}</div>
     <div class="row replay-row">
-      <button class="btn small ghost" data-action="import-replay" data-testid="import-replay">Regarder un rejeu…</button>
+      <button class="btn small ghost" data-action="import-replay" data-testid="import-replay">Regarder un rejeu</button>
     </div>
   </section>`;
 }

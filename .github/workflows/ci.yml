@@ -50,6 +50,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run e2e
+      - name: TEMP dump captures
+        if: failure()
+        run: for f in $(find test-results -name '*-actual.png'); do echo "DUMP $f"; base64 -w0 "$f"; echo; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
