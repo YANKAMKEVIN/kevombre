@@ -165,3 +165,38 @@
     font-size: 36px;
   }
 }
+
+/* ---------- Petits écrans : « Commencer » et « Retour » toujours à portée ---------- */
+/* Quand le briefing déborde (320×568, téléphone couché de 320 px), les boutons restent collés
+   en bas de l'écran et le texte défile derrière eux, au lieu d'être cachés sous le pli. */
+.brief-screen .panel > .row {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  /* Marges négatives = rembourrage : même mise en page qu'avant quand rien ne déborde. */
+  margin: -10px -12px -12px;
+  padding: 16px 12px 12px;
+  /* Fond opaque (le panneau est translucide) : le texte qui défile ne transparaît pas sous les boutons. */
+  background: linear-gradient(180deg, rgba(12, 14, 30, 0), #0c0e1e 14px);
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .brief-screen .panel > .row {
+    margin-top: -14px;
+  }
+}
+@media (orientation: portrait) and (max-height: 640px) {
+  .panel-art {
+    height: 84px;
+  }
+}
+@media (orientation: landscape) and (max-height: 360px) {
+  /* Options : réglages deux par deux pour que Retour tienne dans l'écran. */
+  .options-screen .panel > .opt {
+    grid-column: auto;
+  }
+  .options-screen .panel {
+    width: min(640px, 100%);
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+}
