@@ -61,7 +61,7 @@ canvas.game {
   gap: 22px;
   padding: calc(24px + var(--safe-t)) 16px calc(24px + var(--safe-b));
   pointer-events: auto;
-  animation: fade 0.45s ease both;
+  animation: fade 0.45s ease backwards;
   overflow-y: auto;
 }
 .title-screen,
@@ -823,9 +823,11 @@ canvas.game {
 }
 
 /* ---------- Illustrations (public/art/*.webp) ---------- */
+/* Fixé (et non absolu) : le lent zoom de l'illustration ne doit pas agrandir la zone qui défile
+   (sinon le titre et l'épilogue glissaient de quelques dizaines de pixels sous le doigt ou la molette). */
 .screen.has-art::before {
   content: '';
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: -1;
   background:
@@ -835,6 +837,9 @@ canvas.game {
 }
 .screen.has-art {
   isolation: isolate;
+  /* L'illustration couvre tout : le flou de l'arrière-plan ne servirait à rien et rattacherait le décor fixé à l'écran. */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .title-screen.has-art::before {
   background:
