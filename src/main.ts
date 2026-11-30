@@ -9,8 +9,10 @@ import './style.css';
 import './ui/compact.css';
 import { App } from './app';
 import { installDebugApi } from './debug';
+import { initNatif } from './native/natif';
 
 const root = document.getElementById('app');
 if (!root) throw new Error('#app introuvable');
 const app = new App(root);
 installDebugApi(app);
+initNatif(app);

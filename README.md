@@ -6,6 +6,16 @@ et volez la pièce maîtresse sans déclencher l'alarme.
 
 Jouable sur ordinateur (clavier + souris) et sur mobile (joystick tactile).
 
+## Appli Android
+
+APK installable (Capacitor), plein écran, en portrait comme en paysage, icône et écran de démarrage tirés du portrait de l’Ombre (masque, écharpe émeraude et opale volée). L’APK se télécharge depuis le téléphone : <https://github.com/yankamkevin/kevombre/releases/latest/download/kevombre.apk> (l’ouvrir, puis autoriser l’installation).
+
+- Bouton retour, comme Échap : en casse il met en pause (dans la pause, il reprend), dans les menus il revient à l’écran précédent ; au titre, il quitte l’appli. Sur les écrans de fin il ne fait rien, pour ne pas perdre le résultat d’un appui réflexe.
+- Quand l’appli passe derrière, le casse se met en pause, le son et l’image s’arrêtent.
+- Tout est embarqué, polices comprises : l’appli marche hors ligne.
+
+La CI (`.github/workflows/android.yml`) construit l’APK, le fait jouer au doigt sur un émulateur Android (`e2e/android.mjs` : options, carte, briefing, joystick et caillou au doigt, pause, arrière-plan, paysage) puis le publie dans les Releases à chaque fusion. Signature : secrets `ANDROID_KEYSTORE_BASE64` et `ANDROID_KEYSTORE_PASSWORD`, créés par `bash mobile/creer-cle.sh`.
+
 ## Le jeu
 
 - **6 casses** : la Galerie endormie, l'Hôtel Lumière, le Jardin d'hiver, la Salle des coffres, le Bal masqué, le Cœur d'opale.

@@ -27,11 +27,8 @@ export function bindAppEvents(app: App, canvas: HTMLCanvasElement, ui: HTMLEleme
     app.input.clear();
     if (app.state === 'playing') app.pause();
   });
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && app.state === 'playing') app.pause();
-    // Onglet caché : plus aucune image ni pas de simulation.
-    app.loop.setSuspended(document.hidden);
-  });
+  // Onglet caché : pause, plus aucune image ni pas de simulation.
+  document.addEventListener('visibilitychange', () => app.veille(document.hidden));
   canvas.addEventListener('mousemove', (e) => {
     app.input.cursor = app.renderer.screenToWorld(e.clientX, e.clientY);
     app.input.cursorTime = performance.now();
