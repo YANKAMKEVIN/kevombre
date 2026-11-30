@@ -14,7 +14,8 @@ const gradle = read('android/app/build.gradle');
 describe('appli Android', () => {
   it('bouton retour : comme Échap (pause, reprise, écran précédent), quitte depuis le titre, rien sur les écrans de fin', () => {
     expect(actionRetour({ ecran: 'title' })).toBe('quitter');
-    for (const ecran of ['levels', 'brief', 'options', 'playing', 'paused'] as const) expect(actionRetour({ ecran })).toBe('echap');
+    for (const ecran of ['levels', 'brief', 'options', 'playing', 'paused'] as const)
+      expect(actionRetour({ ecran })).toBe('echap');
     for (const ecran of ['caught', 'result', 'finale'] as const) expect(actionRetour({ ecran })).toBe('rien');
   });
 
@@ -46,7 +47,10 @@ describe('appli Android', () => {
     const dir = mkdtempSync(join(tmpdir(), 'kevchk-'));
     try {
       mkdirSync(join(dir, 'assets'));
-      writeFileSync(join(dir, 'index.html'), '<link href="a.css" rel="stylesheet"><script src="https://cdn.example/x.js"></script><img src="data:image/png;base64,AA">');
+      writeFileSync(
+        join(dir, 'index.html'),
+        '<link href="a.css" rel="stylesheet"><script src="https://cdn.example/x.js"></script><img src="data:image/png;base64,AA">',
+      );
       writeFileSync(join(dir, 'a.css'), "/* url(commentaire.png) */ @font-face{src:url('f.woff2')} b{background:url(#id)}");
       writeFileSync(join(dir, 'assets/m.js'), "import { a } from './absent.js'; const x = import('../a.css');");
       const p = checkWww(dir);
@@ -57,7 +61,7 @@ describe('appli Android', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-    expect(jsRefs("import x from './a.js';\nexport * from \"../b.js\"")).toEqual(['./a.js', '../b.js']);
+    expect(jsRefs('import x from \'./a.js\';\nexport * from "../b.js"')).toEqual(['./a.js', '../b.js']);
   });
 
   it('le jeu ne charge aucune police ni aucun script depuis Internet', () => {
@@ -65,21 +69,26 @@ describe('appli Android', () => {
     expect(read('src/style.css')).not.toMatch(/@import\s+url\(\s*['"]?https?:/);
   });
 
-  it("icônes et écran de démarrage présents pour toutes les densités", () => {
+  it('icônes et écran de démarrage présents pour toutes les densités', () => {
     for (const d of ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']) {
-      for (const f of ['ic_launcher', 'ic_launcher_round', 'ic_launcher_foreground', 'ic_launcher_background']) expect(existsSync(join(ROOT, `android/app/src/main/res/mipmap-${d}/${f}.webp`)), `${d}/${f}`).toBe(true);
+      for (const f of ['ic_launcher', 'ic_launcher_round', 'ic_launcher_foreground', 'ic_launcher_background'])
+        expect(existsSync(join(ROOT, `android/app/src/main/res/mipmap-${d}/${f}.webp`)), `${d}/${f}`).toBe(true);
       expect(existsSync(join(ROOT, `android/app/src/main/res/drawable-${d}/splash_icon.webp`)), `${d}/splash_icon`).toBe(true);
     }
     expect(read('android/app/src/main/res/values/styles.xml')).toMatch(/windowSplashScreenAnimatedIcon">@drawable\/splash_icon/);
   });
 
   it('les fichiers XML Android sont bien formés (ce que refuse aapt avant même la construction)', () => {
-    const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : e.name.endsWith('.xml') ? [join(d, e.name)] : []));
+    const walk = (d: string): string[] =>
+      readdirSync(d, { withFileTypes: true }).flatMap((e) =>
+        e.isDirectory() ? walk(join(d, e.name)) : e.name.endsWith('.xml') ? [join(d, e.name)] : [],
+      );
     const files = walk(join(ROOT, 'android/app/src/main'));
     expect(files.length).toBeGreaterThan(5);
     for (const f of files) {
       const xml = readFileSync(f, 'utf8');
-      for (const [, c] of xml.matchAll(/<!--([\s\S]*?)-->/g)) expect((c ?? '').includes('--'), `${f} : « -- » interdit dans un commentaire XML`).toBe(false);
+      for (const [, c] of xml.matchAll(/<!--([\s\S]*?)-->/g))
+        expect((c ?? '').includes('--'), `${f} : « -- » interdit dans un commentaire XML`).toBe(false);
       const open = (xml.match(/<[A-Za-z][^>]*[^/]>/g) || []).filter((t) => !t.startsWith('<?')).length;
       const close = (xml.match(/<\/[^>]+>/g) || []).length;
       expect(open, f).toBe(close);
