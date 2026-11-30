@@ -1,0 +1,15 @@
+{
+  "appId": "dev.kevin.kevombre",
+  "appName": "Pénombre",
+  "webDir": "dist",
+  "backgroundColor": "#070914",
+  "loggingBehavior": "debug",
+  "android": {
+    "backgroundColor": "#070914",
+    "allowMixedContent": false,
+    "captureInput": false
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "disable", "hidden": true }
+  }
+}

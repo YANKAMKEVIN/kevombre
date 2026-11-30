@@ -14,6 +14,8 @@ import { idleInput, type GameEvent } from './sim/types';
 import { Hud } from './ui/hud';
 import { focusTarget } from './ui/menuKeys';
 import * as S from './ui/screens';
+import type { JeuNatif } from './native/natif';
+import type { ActionRetour, EtatRetour } from './native/retour';
 import { parseLevel } from './world/level';
 import { LEVELS } from './world/levels';
 
@@ -30,8 +32,13 @@ function safeStorage(): StorageLike | null {
   }
 }
 
+/** Écran tactile : téléphone ou tablette, et toujours dans l'appli Android (certaines WebView annoncent un pointeur fin). */
+function tactile(): boolean {
+  return matchMedia('(pointer: coarse)').matches || document.documentElement.classList.contains('natif');
+}
+
 /** Chef d'orchestre : écrans, boucle, entrées, rendu, audio et sauvegarde. */
-export class App {
+export class App implements JeuNatif {
   state: AppState = 'title';
   readonly save = new SaveStore(safeStorage());
   readonly input = new InputState();
@@ -81,6 +88,26 @@ export class App {
     this.show('title');
     this.loop.start();
     this.loop.setSuspended(document.hidden);
+  }
+
+  /** Bouton retour d'Android : voir actionRetour(). */
+  etatRetour(): EtatRetour {
+    return { ecran: this.state };
+  }
+
+  /** Même chemin qu'Échap au clavier (pause, reprise, écran précédent). */
+  retour(a: Exclude<ActionRetour, 'quitter'>): void {
+    if (a === 'echap') window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape' }));
+  }
+
+  /**
+   * Appli en arrière-plan (onglet caché, ou appli Android derrière : sa WebView ne prévient pas
+   * toujours par visibilitychange) : le casse se met en pause, plus d'image ni de son.
+   */
+  veille(cachee: boolean): void {
+    if (cachee && this.state === 'playing') this.pause();
+    this.loop.setSuspended(cachee);
+    this.audio.sleep(cachee);
   }
 
   applySettings(): void {
@@ -230,7 +257,7 @@ export class App {
     this.state = state;
     const playing = state === 'playing';
     this.hud.root.style.display = playing ? '' : 'none';
-    this.touch.setVisible(playing && !this.replays.watching && matchMedia('(pointer: coarse)').matches);
+    this.touch.setVisible(playing && !this.replays.watching && tactile());
     document.body.dataset.state = state;
     if (state === 'title' || state === 'levels' || state === 'brief' || state === 'finale') this.replays.stop();
     this.replayDom.badge.hidden = !this.replays.watching || (!playing && state !== 'paused');

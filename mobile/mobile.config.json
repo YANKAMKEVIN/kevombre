@@ -1,0 +1,8 @@
+{
+  "$comment": "Kit mobile : l'icône est le portrait de l'Ombre (public/art/ombre.webp), recadré sur son visage masqué et l'opale volée. appId et nom : capacitor.config.json.",
+  "icon": {
+    "background": "public/art/ombre.webp",
+    "backgroundCrop": { "left": 72, "top": 0, "width": 390, "height": 390 },
+    "color": "#070914"
+  }
+}

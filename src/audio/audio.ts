@@ -18,6 +18,12 @@ export class AudioEngine {
   musicVolume = 0.6;
   sfxVolume = 0.8;
 
+  /** Appli en arrière-plan : le contexte audio s'arrête (batterie), puis repart au retour. */
+  sleep(on: boolean): void {
+    if (!this.ctx) return;
+    void (on ? this.ctx.suspend() : this.ctx.resume());
+  }
+
   /** À appeler sur un geste utilisateur (politique d'autoplay). */
   unlock(): void {
     if (this.ctx) {
