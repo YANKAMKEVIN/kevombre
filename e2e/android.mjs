@@ -152,14 +152,15 @@ try {
   await sleep(1500);
   await shot('3-casse');
 
-  // Joystick : le doigt posé puis poussé déplace l'Ombre.
-  const p0 = await joueur(page);
+  // Joystick : le doigt posé puis poussé déplace l'Ombre (positions en tuiles ; un mur peut
+  // l'arrêter, d'où plusieurs directions).
   const z = await page.evaluate(() => {
     const b = document.querySelector('.stick-zone').getBoundingClientRect();
     return { x: b.x + b.width / 2, y: b.y + b.height * 0.7 };
   });
   let d = 0;
-  for (let essai = 1; essai <= 3 && d < 8; essai++) {
+  for (let essai = 1; essai <= 3 && d < 1.5; essai++) {
+    const p0 = await joueur(page);
     const dir = essai % 2 ? -1 : 1;
     const a = await screenPoint(page, z.x, z.y);
     const b = await screenPoint(page, z.x + dir * 30, z.y - 50);
@@ -176,7 +177,7 @@ try {
     d = Math.hypot(p1.x - p0.x, p1.y - p0.y);
     console.log(`      essai ${essai} : déplacement ${d.toFixed(1)}`);
   }
-  if (!check(d >= 8, `joystick tactile : l'Ombre se déplace de ${d.toFixed(0)} unités`)) await diag('joystick');
+  if (!check(d >= 1.5, `joystick tactile : l'Ombre se déplace de ${d.toFixed(1)} tuiles`)) await diag('joystick');
 
   // Caillou : le bouton ●, puis un toucher sur la cible.
   const cailloux = (await page.evaluate(() => window.__kev.gadgets())).pebbles;
