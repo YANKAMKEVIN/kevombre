@@ -22,7 +22,9 @@ describe('appli iOS', () => {
     expect(pbx).toContain(`MARKETING_VERSION = ${pkg.version};`);
     expect(pbx).toContain(`CURRENT_PROJECT_VERSION = ${buildNumber(pkg.version)};`);
     expect(buildNumber('1.5.0')).toBe(10500);
-    expect(setVersion('MARKETING_VERSION = 1.0;\nCURRENT_PROJECT_VERSION = 1;', '2.3.4')).toBe('MARKETING_VERSION = 2.3.4;\nCURRENT_PROJECT_VERSION = 20304;');
+    expect(setVersion('MARKETING_VERSION = 1.0;\nCURRENT_PROJECT_VERSION = 1;', '2.3.4')).toBe(
+      'MARKETING_VERSION = 2.3.4;\nCURRENT_PROJECT_VERSION = 20304;',
+    );
   });
 
   it("jeu plein écran : barre d'état masquée, pas de multifenêtre, iPhone 64 bits, déclaration de chiffrement", () => {
@@ -33,11 +35,19 @@ describe('appli iOS', () => {
     expect(cap.ios.scrollEnabled, 'pas de rebond de la page').toBe(false);
   });
 
-  it('contrôleur de jeu : barre d\'état masquée, geste du bas différé, glisser du bord gauche = retour, arrière-plan', () => {
+  it("contrôleur de jeu : barre d'état masquée, geste du bas différé, glisser du bord gauche = retour, arrière-plan", () => {
     const swift = read('ios/App/App/SceneDelegate.swift');
     expect(swift).toMatch(/class KevViewController: CAPBridgeViewController/);
     expect(swift).toMatch(/rootViewController = KevViewController\(\)/);
-    for (const m of ['prefersStatusBarHidden', 'preferredScreenEdgesDeferringSystemGestures', 'UIScreenEdgePanGestureRecognizer', 'kevretour', 'kevpause', 'kevreprise']) expect(swift).toContain(m);
+    for (const m of [
+      'prefersStatusBarHidden',
+      'preferredScreenEdgesDeferringSystemGestures',
+      'UIScreenEdgePanGestureRecognizer',
+      'kevretour',
+      'kevpause',
+      'kevreprise',
+    ])
+      expect(swift).toContain(m);
     // Capacitor fixe déjà l'indicateur d'accueil (non surchargeable : Xcode refuse) ; le module SystemBars le masque.
     expect(swift).not.toMatch(/override var prefersHomeIndicatorAutoHidden/);
     expect(cap.plugins.SystemBars.hidden).toBe(true);
