@@ -36,3 +36,22 @@ export function focusTarget(root: ParentNode): HTMLElement | null {
   }
   return null;
 }
+
+/**
+ * Tab dans un écran : le focus tourne en boucle sur ses commandes au lieu de sortir de la page
+ * (vers la barre d'adresse : la fenêtre perdait le focus, la partie se mettait en pause et le clavier
+ * ne revenait plus au jeu). Rend l'élément à focaliser, ou null s'il n'y a rien (Tab est alors ignoré).
+ */
+export function tabTarget<T>(items: readonly T[], active: T | null, backwards: boolean): T | null {
+  if (items.length === 0) return null;
+  const i = active === null ? -1 : items.indexOf(active);
+  if (i < 0) return backwards ? items[items.length - 1]! : items[0]!;
+  return items[(i + (backwards ? items.length - 1 : 1)) % items.length]!;
+}
+
+/** Commandes atteignables au clavier dans un écran (visibles et actives). */
+export function focusables(root: ParentNode): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>('button, input, select, textarea, a[href], [tabindex]')].filter(
+    (el) => !(el as HTMLButtonElement).disabled && el.tabIndex >= 0 && el.getClientRects().length > 0,
+  );
+}

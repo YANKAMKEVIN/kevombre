@@ -1,9 +1,17 @@
 import type { App } from './app';
-import { canvasThrows, escapeAction } from './ui/menuKeys';
+import { canvasThrows, escapeAction, focusables, tabTarget } from './ui/menuKeys';
 
 /** Branche clavier, souris, doigt, onglet et réglages sur l'application. */
 export function bindAppEvents(app: App, canvas: HTMLCanvasElement, ui: HTMLElement): void {
   window.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      // Le focus reste dans l'écran ouvert (aucun en partie : Tab n'y fait rien).
+      e.preventDefault();
+      const items = app.state === 'playing' ? [] : focusables(ui);
+      const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      tabTarget(items, active, e.shiftKey)?.focus();
+      return;
+    }
     if (e.repeat) return;
     app.audio.unlock();
     if (e.code === 'Escape' || e.code === 'KeyP') {
