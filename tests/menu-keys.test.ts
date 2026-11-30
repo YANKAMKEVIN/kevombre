@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AppState } from '../src/app';
 import { SaveStore } from '../src/save/save';
 import type { HeistResult } from '../src/sim/score';
-import { canvasThrows, escapeAction, focusTarget } from '../src/ui/menuKeys';
+import { canvasThrows, escapeAction, focusTarget, tabTarget } from '../src/ui/menuKeys';
 import { levelsScreen, resultScreen } from '../src/ui/screens';
 import { LEVELS } from '../src/world/levels';
 
@@ -81,5 +81,30 @@ describe('écran de résultat', () => {
     const order = ['big-stars', 'class="stats"', 'class="goals"', 'data-testid="next"', 'export-replay'];
     const pos = order.map((k) => html.indexOf(k));
     expect(pos.every((p, i) => p > 0 && (i === 0 || p > pos[i - 1]!))).toBe(true);
+  });
+});
+
+describe('Tab reste dans l’écran ouvert', () => {
+  const items = ['jouer', 'casses', 'options'];
+
+  it('passe au suivant, puis revient au premier après le dernier (sans sortir de la page)', () => {
+    expect(tabTarget(items, 'jouer', false)).toBe('casses');
+    expect(tabTarget(items, 'options', false)).toBe('jouer');
+  });
+
+  it('Maj+Tab remonte, et du premier repart du dernier', () => {
+    expect(tabTarget(items, 'casses', true)).toBe('jouer');
+    expect(tabTarget(items, 'jouer', true)).toBe('options');
+  });
+
+  it('focus hors de l’écran (page, bouton disparu) : Tab prend le premier, Maj+Tab le dernier', () => {
+    expect(tabTarget(items, null, false)).toBe('jouer');
+    expect(tabTarget(items, 'ailleurs', false)).toBe('jouer');
+    expect(tabTarget(items, 'ailleurs', true)).toBe('options');
+  });
+
+  it('écran sans commande (en partie) : Tab ne fait rien', () => {
+    expect(tabTarget([], null, false)).toBeNull();
+    expect(tabTarget([], 'x', true)).toBeNull();
   });
 });
