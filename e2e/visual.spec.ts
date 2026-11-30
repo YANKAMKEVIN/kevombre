@@ -76,3 +76,25 @@ test('refus d’un fichier de rejeu', async ({ page }, info) => {
   await expect(page.getByTestId('notice')).toBeVisible();
   await shot(page, 'carte-refus');
 });
+
+test('pris la main dans le sac', async ({ page }) => {
+  await page.evaluate(() => window.__kev!.start(0, 1));
+  await page.evaluate(() => window.__kev!.show('caught'));
+  await expect(page.getByTestId('retry')).toBeVisible();
+  await shot(page, 'pris');
+});
+
+test('téléphone couché : briefing, pris et options', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'mobile seulement');
+  await page.setViewportSize({ width: 915, height: 412 });
+  await page.getByTestId('play').tap();
+  await expect(page.locator('[data-screen=brief]')).toBeVisible();
+  await shot(page, 'couche-briefing');
+  await page.evaluate(() => window.__kev!.start(0, 1));
+  await page.evaluate(() => window.__kev!.show('caught'));
+  await expect(page.getByTestId('retry')).toBeVisible();
+  await shot(page, 'couche-pris');
+  await page.evaluate(() => window.__kev!.show('options'));
+  await expect(page.locator('[data-screen=options]')).toBeVisible();
+  await shot(page, 'couche-options');
+});

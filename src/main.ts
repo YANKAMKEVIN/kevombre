@@ -6,6 +6,7 @@ import '@fontsource/manrope/latin-400.css';
 import '@fontsource/manrope/latin-600.css';
 import '@fontsource/manrope/latin-800.css';
 import './style.css';
+import './ui/compact.css';
 import { App } from './app';
 import { installDebugApi } from './debug';
 

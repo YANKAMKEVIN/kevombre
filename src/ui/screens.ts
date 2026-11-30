@@ -33,12 +33,15 @@ export function titleScreen(canContinue: boolean): string {
 
 export function levelsScreen(levels: readonly LevelDef[], save: SaveStore, notice = ''): string {
   const ids = levels.map((l) => l.id);
+  // Clavier : la carte s'ouvre sur le dernier casse débloqué.
+  let current = 0;
+  for (let i = 0; i < levels.length; i++) if (save.isUnlocked(ids, i)) current = i;
   const cards = levels
     .map((l, i) => {
       const rec = save.record(l.id);
       const open = save.isUnlocked(ids, i);
       return `
-      <button class="card ${open ? '' : 'locked'}" ${artStyle(l.id)} ${open ? `data-action="brief" data-level="${i}"` : 'disabled'} data-testid="level-${i}">
+      <button class="card ${open ? '' : 'locked'}" ${artStyle(l.id)} ${open ? `data-action="brief" data-level="${i}"` : 'disabled'} data-testid="level-${i}"${i === current ? ' data-focus' : ''}>
         <span class="card-num">${ROMAN[i] ?? i + 1}</span>
         <span class="card-name">${escapeHtml(l.name)}</span>
         <span class="card-sub">${escapeHtml(l.subtitle)}</span>
@@ -143,6 +146,7 @@ export function resultScreen(
   <section class="screen result-screen" data-screen="result">
     <div class="panel with-portrait">
       <div class="portrait side" ${artStyle('ombre')}></div>
+      <div class="res-col">
       <div class="panel-num">Évasion réussie</div>
       <h2>${escapeHtml(level.name)}</h2>
       <div class="big-stars" data-stars="${r.stars}">${stars(r.stars)}</div>
@@ -153,6 +157,8 @@ export function resultScreen(
         <div><dt>Alarmes</dt><dd>${r.alarms}</dd></div>
         <div><dt>Gardes neutralisés</dt><dd>${r.takedowns}</dd></div>
       </dl>
+      </div>
+      <div class="res-col">
       <ul class="goals">
         <li class="ok">✓ S’évader avec la pièce maîtresse</li>
         <li class="${r.allLoot ? 'ok' : ''}">${r.allLoot ? '✓' : '✗'} Rafler tout le butin</li>
@@ -163,6 +169,7 @@ export function resultScreen(
         ${hasNext ? '<button class="btn primary" data-action="next" data-testid="next">Casse suivant</button>' : '<button class="btn primary" data-action="finale" data-testid="next">Épilogue</button>'}
       </div>
       ${replayBlock(replay)}
+      </div>
     </div>
   </section>`;
 }
