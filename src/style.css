@@ -656,6 +656,29 @@ canvas.game {
 .hud-aim.on {
   opacity: 1;
 }
+/* Mise en page tactile du HUD : écrans tactiles, et toujours dans l'appli Android (.natif). */
+:root.natif .hud-bottom {
+  left: 16px;
+  top: calc(58px + var(--safe-t));
+  bottom: auto;
+}
+:root.natif .hud-kit {
+  display: none;
+}
+:root.natif .hud-prompt {
+  bottom: calc(200px + var(--safe-b));
+}
+:root.natif .hud-alarm {
+  top: calc(100px + var(--safe-t));
+}
+:root.natif .hud-toast {
+  top: calc(140px + var(--safe-t));
+}
+@media (orientation: landscape) {
+  :root.natif .hud-prompt {
+    bottom: calc(24px + var(--safe-b));
+  }
+}
 @media (pointer: coarse) {
   .hud-bottom {
     left: 16px;

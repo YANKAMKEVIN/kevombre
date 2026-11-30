@@ -136,6 +136,12 @@ try {
   await retourVers(page, 'retour sur le briefing : carte', ecran, 'levels');
   await toucherVers(page, T('level-0'), 'de nouveau le briefing', ecran, 'brief');
   await toucherVers(page, T('start'), 'casse commencé au doigt', ecran, 'playing');
+  const pointeur = await page.evaluate(() => ({
+    coarse: matchMedia('(pointer: coarse)').matches,
+    anyCoarse: matchMedia('(any-pointer: coarse)').matches,
+    touchPoints: navigator.maxTouchPoints,
+  }));
+  console.log(`      pointeur : ${JSON.stringify(pointeur)}`);
   check(
     await page.evaluate(() => {
       const z = document.querySelector('.stick-zone');

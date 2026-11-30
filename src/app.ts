@@ -32,6 +32,11 @@ function safeStorage(): StorageLike | null {
   }
 }
 
+/** Écran tactile : téléphone ou tablette, et toujours dans l'appli Android (certaines WebView annoncent un pointeur fin). */
+function tactile(): boolean {
+  return matchMedia('(pointer: coarse)').matches || document.documentElement.classList.contains('natif');
+}
+
 /** Chef d'orchestre : écrans, boucle, entrées, rendu, audio et sauvegarde. */
 export class App implements JeuNatif {
   state: AppState = 'title';
@@ -252,7 +257,7 @@ export class App implements JeuNatif {
     this.state = state;
     const playing = state === 'playing';
     this.hud.root.style.display = playing ? '' : 'none';
-    this.touch.setVisible(playing && !this.replays.watching && matchMedia('(pointer: coarse)').matches);
+    this.touch.setVisible(playing && !this.replays.watching && tactile());
     document.body.dataset.state = state;
     if (state === 'title' || state === 'levels' || state === 'brief' || state === 'finale') this.replays.stop();
     this.replayDom.badge.hidden = !this.replays.watching || (!playing && state !== 'paused');
