@@ -280,7 +280,10 @@ export class App implements JeuNatif {
     };
     this.ui.innerHTML = html[state];
     // Clavier : chaque écran s'ouvre sur son bouton principal (plus besoin de Tab à chaque écran).
-    if (!playing) focusTarget(this.ui)?.focus({ preventScroll: true });
+    // Petit écran : si ce bouton est sous le pli (dernier casse de la carte), l'écran défile jusqu'à lui.
+    const first = playing ? null : focusTarget(this.ui);
+    first?.focus({ preventScroll: true });
+    first?.scrollIntoView({ block: 'nearest' });
   }
 
   private newRecord = false;

@@ -96,6 +96,55 @@ test.describe('clavier', () => {
     expect(await state(page)).toBe('playing');
   });
 
+  test('Tab en partie ne fait rien : pas de pause, le clavier reste au jeu', async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => {
+      (window as unknown as { blurs: number }).blurs = 0;
+      addEventListener('blur', () => (window as unknown as { blurs: number }).blurs++);
+    });
+    // Comme un joueur : Entrée sur « Jouer » puis « Commencer » (le bouton disparaît, le focus avec).
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    expect(await state(page)).toBe('playing');
+    // Avant : le focus sortait de la page (barre d'adresse), la fenêtre perdait le focus et la partie se mettait en pause.
+    for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
+    await page.keyboard.press('Shift+Tab');
+    expect(await state(page)).toBe('playing');
+    expect(await focused(page)).toBe('BODY');
+    expect(await page.evaluate(() => (window as unknown as { blurs: number }).blurs)).toBe(0);
+    // Le jeu entend toujours le clavier.
+    const x0 = (await page.evaluate(() => window.__kev!.player())).x;
+    await page.keyboard.down('KeyD');
+    await page.waitForTimeout(400);
+    await page.keyboard.up('KeyD');
+    expect((await page.evaluate(() => window.__kev!.player())).x).toBeGreaterThan(x0);
+  });
+
+  test('Tab tourne en boucle dans chaque écran sans jamais sortir de la page', async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => {
+      (window as unknown as { blurs: number }).blurs = 0;
+      addEventListener('blur', () => (window as unknown as { blurs: number }).blurs++);
+    });
+    const cycle = async (keys: string, n: number): Promise<string[]> => {
+      const seen: string[] = [];
+      for (let i = 0; i < n; i++) {
+        await page.keyboard.press(keys);
+        seen.push(await focused(page));
+      }
+      return seen;
+    };
+    expect(await cycle('Tab', 4)).toEqual(['levels', 'BUTTON', 'play', 'levels']);
+    expect(await cycle('Shift+Tab', 3)).toEqual(['play', 'BUTTON', 'levels']);
+    await page.evaluate(() => window.__kev!.start(0, 1));
+    await page.keyboard.press('Escape');
+    const pause = await cycle('Tab', 5);
+    expect(pause[3]).toBe('resume');
+    expect(pause[4]).toBe(pause[0]);
+    expect(await state(page)).toBe('paused');
+    expect(await page.evaluate(() => (window as unknown as { blurs: number }).blurs)).toBe(0);
+  });
+
   test('focus visible sur les cartes et les réglages', async ({ page }) => {
     await open(page);
     await page.keyboard.press('Tab');
@@ -164,12 +213,55 @@ test.describe('au doigt', () => {
   });
 });
 
+test('titre et épilogue ne glissent pas : le lent zoom du décor ne crée pas de défilement', async ({ page }) => {
+  await open(page);
+  const overflow = (): Promise<number> =>
+    page.locator('.ui .screen').evaluate((e) => {
+      e.scrollTop = 1e4;
+      return e.scrollTop;
+    });
+  // Avant : 7 px au bout d'une seconde, plus de 15 px après vingt secondes (la page glissait sous le doigt).
+  await page.waitForTimeout(1500);
+  expect(await overflow(), 'titre').toBe(0);
+  await page.evaluate(() => window.__kev!.show('finale'));
+  await page.waitForTimeout(1500);
+  expect(await overflow(), 'épilogue').toBe(0);
+});
+
+test.describe('petit téléphone (320×568)', () => {
+  test.skip(({ isMobile }) => !isMobile, 'profil mobile uniquement');
+
+  test('briefing : « Commencer » reste à l’écran et se touche, le texte défile derrière', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await open(page);
+    await page.getByTestId('play').tap();
+    await expect(page.locator('[data-screen=brief]')).toBeVisible();
+    await settle(page);
+    const scr = page.locator('.ui .screen');
+    // Le briefing est plus haut que l'écran…
+    expect(await scr.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeGreaterThan(40);
+    // … mais les deux boutons sont visibles sans défiler (avant : sous le pli).
+    for (const sel of ['[data-action=levels]', '[data-testid=start]']) {
+      const r = (await page.locator(`.brief-screen ${sel}`).boundingBox())!;
+      expect(r.y + r.height, sel).toBeLessThanOrEqual(568);
+    }
+    // Le texte défile toujours jusqu'au bout (équipement visible en bas).
+    await scr.evaluate((e) => (e.scrollTop = 1e4));
+    const kit = (await page.locator('.kit').boundingBox())!;
+    const row = (await page.locator('.brief-screen .row').boundingBox())!;
+    expect(kit.y + kit.height).toBeLessThanOrEqual(row.y + 1);
+    await page.getByTestId('start').tap();
+    expect(await state(page)).toBe('playing');
+  });
+});
+
 test.describe('téléphone couché', () => {
   test.skip(({ isMobile }) => !isMobile, 'profil mobile uniquement');
 
   for (const size of [
     { width: 915, height: 412 },
     { width: 667, height: 360 },
+    { width: 568, height: 320 },
   ]) {
     test(`${size.width}×${size.height} : les boutons de chaque écran tiennent sans défiler`, async ({ page }) => {
       await page.setViewportSize(size);

@@ -98,3 +98,12 @@ test('téléphone couché : briefing, pris et options', async ({ page }, info) =
   await expect(page.locator('[data-screen=options]')).toBeVisible();
   await shot(page, 'couche-options');
 });
+
+test('petit téléphone (320×568) : briefing défilé, boutons collés en bas', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'mobile seulement');
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.getByTestId('play').tap();
+  await expect(page.locator('[data-screen=brief]')).toBeVisible();
+  await page.locator('.ui .screen').evaluate((e) => (e.scrollTop = 1e4));
+  await shot(page, 'petit-briefing');
+});

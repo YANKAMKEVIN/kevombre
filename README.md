@@ -70,10 +70,12 @@ npm run e2e        # Playwright : desktop + mobile, parcours complet par le bot 
 - **E2E mobile** : vrais événements tactiles (joystick, deux doigts, visée par tap), onglet caché, plafond DPR,
   `localStorage` indisponible.
 - **Accessibilité** (`e2e/access.spec.ts`) : tout le jeu au clavier (chaque écran s'ouvre sur son bouton principal,
-  Échap revient en arrière, focus visible), cibles d'au moins 44 px au doigt, écrans qui tiennent sur un téléphone
-  couché (915×412 et 667×360), et un toucher sur le décor ne gaspille jamais de caillou.
-- **Captures de référence** (`e2e/visual.spec.ts`, images dans `e2e/captures/`) : 17 images comparées sur desktop
-  et Pixel 7 (dont « Pris la main dans le sac » et trois écrans en téléphone couché) (tolérance 1 % des pixels), canvas vivant caché. Après un changement visuel voulu :
+  Échap revient en arrière, focus visible, Tab tourne en boucle dans l'écran sans jamais sortir de la page ni mettre
+  la partie en pause), cibles d'au moins 44 px au doigt, écrans qui tiennent sur un téléphone couché (915×412, 667×360
+  et 568×320), briefing utilisable sur un petit téléphone (320×568 : « Commencer » reste collé en bas, le texte défile
+  derrière), titre et épilogue qui ne glissent pas sous le doigt, et un toucher sur le décor ne gaspille jamais de caillou.
+- **Captures de référence** (`e2e/visual.spec.ts`, images dans `e2e/captures/`) : 18 images comparées sur desktop
+  et Pixel 7 (dont « Pris la main dans le sac », trois écrans en téléphone couché et le briefing sur 320×568) (tolérance 1 % des pixels), canvas vivant caché. Après un changement visuel voulu :
   `npx playwright test visual --update-snapshots`, puis relire les images avant de les committer.
 - **Non vérifié automatiquement** : la fluidité (images par seconde) sur un vrai téléphone. Les tests garantissent
   l'absence d'allocation dans les chemins chauds et le plafond de résolution, pas un nombre d'images par seconde.
