@@ -1,3 +1,4 @@
+import { bindAppEvents } from './appEvents';
 import { AudioEngine } from './audio/audio';
 import { InfiltrationBot } from './bot/bot';
 import { FixedLoop, SIM_DT } from './core/loop';
@@ -11,6 +12,7 @@ import type { Replay } from './sim/replay';
 import { scoreHeist, type HeistResult } from './sim/score';
 import { idleInput, type GameEvent } from './sim/types';
 import { Hud } from './ui/hud';
+import { focusTarget } from './ui/menuKeys';
 import * as S from './ui/screens';
 import { parseLevel } from './world/level';
 import { LEVELS } from './world/levels';
@@ -71,7 +73,7 @@ export class App {
     this.replayDom = new ReplayDom(root, (text) => this.importReplay(text));
     this.game = new Game(parseLevel(LEVELS[0]!), 7);
     this.applySettings();
-    this.bindEvents(canvas);
+    bindAppEvents(this, canvas, this.ui);
     this.loop = new FixedLoop(
       (dt) => this.step(dt),
       (_a, frameDt) => this.frame(frameDt),
@@ -81,66 +83,12 @@ export class App {
     this.loop.setSuspended(document.hidden);
   }
 
-  private applySettings(): void {
+  applySettings(): void {
     const s = this.save.data.settings;
     this.audio.musicVolume = s.music;
     this.audio.sfxVolume = s.sfx;
     this.audio.applyVolumes();
     document.documentElement.classList.toggle('reduced-motion', s.reducedMotion);
-  }
-
-  private bindEvents(canvas: HTMLCanvasElement): void {
-    window.addEventListener('keydown', (e) => {
-      if (e.repeat) return;
-      this.audio.unlock();
-      if (e.code === 'Escape' || e.code === 'KeyP') {
-        if (this.state === 'playing') this.pause();
-        else if (this.state === 'paused') this.resume();
-        return;
-      }
-      if (this.state === 'playing') {
-        if (e.code === 'KeyF')
-          this.input.queueThrow(this.input.fallbackThrow(this.game.player.pos, this.game.player.facing, performance.now()));
-        if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
-        this.input.keyDown(e.code);
-      }
-    });
-    window.addEventListener('keyup', (e) => this.input.keyUp(e.code));
-    window.addEventListener('blur', () => {
-      this.input.clear();
-      if (this.state === 'playing') this.pause();
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && this.state === 'playing') this.pause();
-      // Onglet caché : plus aucune image ni pas de simulation.
-      this.loop.setSuspended(document.hidden);
-    });
-    canvas.addEventListener('mousemove', (e) => {
-      this.input.cursor = this.renderer.screenToWorld(e.clientX, e.clientY);
-      this.input.cursorTime = performance.now();
-    });
-    canvas.addEventListener('mousedown', (e) => {
-      if (this.state !== 'playing' || e.button !== 0) return;
-      this.input.queueThrow(this.renderer.screenToWorld(e.clientX, e.clientY));
-    });
-    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-    window.addEventListener('resize', () => this.renderer.resize());
-
-    document.addEventListener('click', (e) => {
-      const el = (e.target as HTMLElement).closest<HTMLElement>('[data-action]');
-      if (!el) return;
-      this.audio.unlock();
-      this.action(el.dataset.action ?? '', el);
-    });
-    this.ui.addEventListener('input', (e) => {
-      const el = e.target as HTMLInputElement;
-      const key = el.dataset.setting as keyof typeof this.save.data.settings | undefined;
-      if (!key) return;
-      const s = this.save.data.settings as unknown as Record<string, number | boolean>;
-      s[key] = el.type === 'checkbox' ? el.checked : Number(el.value);
-      this.save.save();
-      this.applySettings();
-    });
   }
 
   private throwButton(): void {
@@ -304,6 +252,8 @@ export class App {
       finale: S.finaleScreen(total, LEVELS.length * 3),
     };
     this.ui.innerHTML = html[state];
+    // Clavier : chaque écran s'ouvre sur son bouton principal (plus besoin de Tab à chaque écran).
+    if (!playing) focusTarget(this.ui)?.focus({ preventScroll: true });
   }
 
   private newRecord = false;
