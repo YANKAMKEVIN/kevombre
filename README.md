@@ -20,14 +20,15 @@ Jouable sur ordinateur (clavier + souris) et sur mobile (joystick tactile).
 
 ### Commandes
 
-| Action                                        | Clavier                | Tactile                                     |
-| --------------------------------------------- | ---------------------- | ------------------------------------------- |
-| Se déplacer                                   | ZQSD / WASD / flèches  | joystick (léger = discret, à fond = course) |
-| Courir / discrétion                           | Maj / C                | amplitude du joystick                       |
-| Action (crocheter, interrupteur, neutraliser) | E ou Espace (maintenu) | bouton ✋                                   |
-| Caillou                                       | clic ou F              | bouton ●, puis toucher la cible             |
-| Fumigène                                      | R                      | bouton ☁                                    |
-| Pause                                         | Échap / P              | ❚❚                                          |
+| Action                                        | Clavier                     | Tactile                                     |
+| --------------------------------------------- | --------------------------- | ------------------------------------------- |
+| Se déplacer                                   | ZQSD / WASD / flèches       | joystick (léger = discret, à fond = course) |
+| Courir / discrétion                           | Maj / C                     | amplitude du joystick                       |
+| Action (crocheter, interrupteur, neutraliser) | E ou Espace (maintenu)      | bouton ✋                                   |
+| Caillou                                       | clic ou F                   | bouton ●, puis toucher la cible             |
+| Fumigène                                      | R                           | bouton ☁                                    |
+| Pause                                         | Échap / P                   | ❚❚                                          |
+| Menus                                         | Tab, Entrée, Échap (retour) | toucher                                     |
 
 ## Technique
 
@@ -58,8 +59,11 @@ npm run e2e        # Playwright : desktop + mobile, parcours complet par le bot 
   en test unitaire headless et dans le vrai navigateur.
 - **E2E mobile** : vrais événements tactiles (joystick, deux doigts, visée par tap), onglet caché, plafond DPR,
   `localStorage` indisponible.
-- **Captures de référence** (`e2e/visual.spec.ts`, images dans `e2e/captures/`) : 12 écrans comparés sur desktop
-  et Pixel 7 (tolérance 1 % des pixels), canvas vivant caché. Après un changement visuel voulu :
+- **Accessibilité** (`e2e/access.spec.ts`) : tout le jeu au clavier (chaque écran s'ouvre sur son bouton principal,
+  Échap revient en arrière, focus visible), cibles d'au moins 44 px au doigt, écrans qui tiennent sur un téléphone
+  couché (915×412 et 667×360), et un toucher sur le décor ne gaspille jamais de caillou.
+- **Captures de référence** (`e2e/visual.spec.ts`, images dans `e2e/captures/`) : 17 images comparées sur desktop
+  et Pixel 7 (dont « Pris la main dans le sac » et trois écrans en téléphone couché) (tolérance 1 % des pixels), canvas vivant caché. Après un changement visuel voulu :
   `npx playwright test visual --update-snapshots`, puis relire les images avant de les committer.
 - **Non vérifié automatiquement** : la fluidité (images par seconde) sur un vrai téléphone. Les tests garantissent
   l'absence d'allocation dans les chemins chauds et le plafond de résolution, pas un nombre d'images par seconde.
