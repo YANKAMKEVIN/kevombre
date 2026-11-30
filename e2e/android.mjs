@@ -163,10 +163,18 @@ try {
     const dir = essai % 2 ? -1 : 1;
     const a = await screenPoint(page, z.x, z.y);
     const b = await screenPoint(page, z.x + dir * 30, z.y - 50);
-    await sh(`input swipe ${a.x} ${a.y} ${b.x} ${b.y} 2500`);
-    await sleep(300);
+    // Doigt posé, poussé puis tenu (input swipe relâche trop tôt sur l'émulateur lent) ;
+    // la position est lue avant de lever le doigt.
+    await sh(`input motionevent DOWN ${a.x} ${a.y}`);
+    for (let i = 1; i <= 5; i++) {
+      await sh(`input motionevent MOVE ${Math.round(a.x + ((b.x - a.x) * i) / 5)} ${Math.round(a.y + ((b.y - a.y) * i) / 5)}`);
+      await sleep(80);
+    }
+    await sleep(3000);
     const p1 = await joueur(page);
+    await sh(`input motionevent UP ${b.x} ${b.y}`);
     d = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+    console.log(`      essai ${essai} : déplacement ${d.toFixed(1)}`);
   }
   if (!check(d >= 8, `joystick tactile : l'Ombre se déplace de ${d.toFixed(0)} unités`)) await diag('joystick');
 
