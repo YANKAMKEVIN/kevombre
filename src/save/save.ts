@@ -5,7 +5,7 @@
  * - copie de secours écrite avant chaque sauvegarde ;
  * - validation stricte : toute donnée invalide est corrigée ou ignorée, jamais fatale.
  */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 // Clés historiques conservées : renommer effacerait la progression des joueurs.
 export const SAVE_KEY = 'kevombre.save';
 export const BACKUP_KEY = 'kevombre.save.bak';
@@ -32,6 +32,8 @@ export interface SaveData {
   /** Nombre total de casses réussis (statistique). */
   heists: number;
   createdAt: number;
+  /** Premier geste fait (le guidage du premier casse ne revient plus). Ajouté en v3. */
+  tutorialDone: boolean;
 }
 
 export interface StorageLike {
@@ -41,7 +43,13 @@ export interface StorageLike {
 }
 
 export const defaultSettings = (): Settings => ({ music: 0.6, sfx: 0.8, vibration: true, reducedMotion: false });
-export const defaultSave = (now = 0): SaveData => ({ levels: {}, settings: defaultSettings(), heists: 0, createdAt: now });
+export const defaultSave = (now = 0): SaveData => ({
+  levels: {},
+  settings: defaultSettings(),
+  heists: 0,
+  createdAt: now,
+  tutorialDone: false,
+});
 
 export function checksum(s: string): string {
   let h = 0x811c9dc5;
@@ -66,6 +74,11 @@ export const MIGRATIONS: Record<number, Migration> = {
     }
     const vol = typeof old.volume === 'number' ? old.volume : 0.7;
     return { levels, settings: { music: vol, sfx: vol, vibration: true, reducedMotion: false }, heists: 0, createdAt: 0 };
+  },
+  // v2 -> v3 : drapeau du premier geste guidé. Un joueur qui a déjà un casse à son actif sait se déplacer.
+  2: (old) => {
+    const levels = old.levels && typeof old.levels === 'object' ? old.levels : {};
+    return { ...old, tutorialDone: Object.keys(levels).length > 0 };
   },
 };
 
@@ -103,6 +116,7 @@ export function sanitize(raw: unknown): SaveData {
     },
     heists: Math.round(num(r.heists, 0, 1e9, 0)),
     createdAt: num(r.createdAt, 0, 1e15, 0),
+    tutorialDone: bool(r.tutorialDone, Object.keys(levels).length > 0),
   };
 }
 
