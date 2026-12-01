@@ -28,6 +28,20 @@ La CI (`.github/workflows/android.yml`) construit l’APK, le fait jouer au doig
   Sur la carte, « Regarder un rejeu » la rejoue en direct puis vérifie qu'elle est identique au pas près
   (« Rejeu fidèle »). Regarder un rejeu ne modifie jamais la progression.
 
+### Prise en main (version 1.2.0)
+
+- **Accueil à un seul gros bouton** (« Jouer » ou « Continuer », avec le casse proposé), sous le pouce à 75 % de la hauteur
+  sur un téléphone debout ; « Les casses » et « Options » passent en boutons discrets.
+- **Deux touchers avant de jouer** : « Jouer », puis « Commencer » sur le briefing.
+- **Premier geste guidé** : au tout premier casse, une main fantôme montre où poser le pouce (zone du joystick éclairée,
+  reste de l'écran assombri) ; au clavier, les touches ZQSD et flèches s'affichent. La main ne prend aucun toucher et
+  disparaît au premier pas, pour de bon (drapeau `tutorialDone` dans la sauvegarde v3, migration depuis la v2).
+- **Victoire** : un titre qui change d'une évasion à l'autre (8 titres), une phrase qui nomme la performance, les éléments
+  qui arrivent en file toutes les 300 ms et la prochaine récompense en dernier ; les boutons sont là tout de suite.
+- **Échec** : court, il dit pourquoi (en pleine lumière, en courant, après l'alarme ou de trop près) et rappelle la règle ;
+  « Réessayer » relance en un toucher.
+- **Couleurs** : une seule couleur d'action (le laiton) ; ✓/✗, étoiles creuses et pastilles signées : jamais la couleur seule.
+
 ### Commandes
 
 | Action                                        | Clavier                     | Tactile                                     |
@@ -74,6 +88,12 @@ npm run e2e        # Playwright : desktop + mobile, parcours complet par le bot 
   la partie en pause), cibles d'au moins 44 px au doigt, écrans qui tiennent sur un téléphone couché (915×412, 667×360
   et 568×320), briefing utilisable sur un petit téléphone (320×568 : « Commencer » reste collé en bas, le texte défile
   derrière), titre et épilogue qui ne glissent pas sous le doigt, et un toucher sur le décor ne gaspille jamais de caillou.
+- **Grille « top 10 mobile »** (`e2e/grille.spec.ts`, `tests/guide.test.ts`, `tests/praise.test.ts`, `tests/palette.test.ts`) :
+  bouton principal d'au moins 240 × 52 px centré entre 72 et 79 % de la hauteur, deux touchers au plus avant de jouer,
+  premier geste en moins de 10 s, main fantôme visible puis disparue (et absente au lancement suivant), contrastes des
+  textes d'au moins 4,5:1 (alpha composé), cibles d'au moins 44 px, file de la victoire à 300 ms (sans délai en mouvement
+  réduit), et palette simulée en protanopie, deutéranopie et tritanopie (écart ΔE d'au moins 10 entre deux couleurs qui
+  portent une règle).
 - **Captures de référence** (`e2e/visual.spec.ts`, images dans `e2e/captures/`) : 18 images comparées sur desktop
   et Pixel 7 (dont « Pris la main dans le sac », trois écrans en téléphone couché et le briefing sur 320×568) (tolérance 1 % des pixels), canvas vivant caché. Après un changement visuel voulu :
   `npx playwright test visual --update-snapshots`, puis relire les images avant de les committer.
