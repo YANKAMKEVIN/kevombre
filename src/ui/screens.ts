@@ -2,6 +2,7 @@ import type { HeistResult } from '../sim/score';
 import type { SaveStore } from '../save/save';
 import type { LevelDef } from '../world/types';
 import { escapeHtml, formatTime, ROMAN, stars } from './format';
+import { caughtReason, nextReward, performanceLine, WIN_TITLES } from './praise';
 
 /** Illustration servie depuis `public/art/` (fond CSS : si le fichier manque, le dégradé reste). */
 export function artUrl(id: string): string {
@@ -13,8 +14,20 @@ function artStyle(id: string): string {
   return `style="--art:url('${url}')"`;
 }
 
+/** Élément d'une file d'apparition : il arrive `i` × 300 ms après l'ouverture de l'écran. */
+const seq = (i: number): string => `data-seq style="--i:${i}"`;
+
+/** Casse proposé par le bouton principal de l'accueil. */
+export interface NextHeist {
+  index: number;
+  name: string;
+}
+
 /** Gabarits des écrans (DOM). Les boutons portent `data-action` ; l'app délègue les clics. */
-export function titleScreen(canContinue: boolean): string {
+export function titleScreen(canContinue: boolean, next: NextHeist = { index: 0, name: '' }): string {
+  const sub = next.name
+    ? `<small class="btn-sub">Casse ${ROMAN[next.index] ?? next.index + 1} · ${escapeHtml(next.name)}</small>`
+    : '';
   return `
   <section class="screen title-screen has-art" data-screen="title" ${artStyle('titre')}>
     <div class="logo-wrap">
@@ -23,9 +36,11 @@ export function titleScreen(canContinue: boolean): string {
       <p class="tagline">Cambriolages au clair de lune</p>
     </div>
     <nav class="menu">
-      <button class="btn primary" data-action="play" data-testid="play">${canContinue ? 'Continuer' : 'Jouer'}</button>
-      <button class="btn" data-action="levels" data-testid="levels">Les casses</button>
-      <button class="btn ghost" data-action="options">Options</button>
+      <button class="btn primary btn-play" data-action="play" data-testid="play"><span>${canContinue ? 'Continuer' : 'Jouer'}</span>${sub}</button>
+      <div class="menu-more">
+        <button class="btn ghost small" data-action="levels" data-testid="levels">Les casses</button>
+        <button class="btn ghost small" data-action="options">Options</button>
+      </div>
     </nav>
     <p class="hint">Clavier : ZQSD/WASD · Maj courir · C discrétion · E action · F caillou · R fumigène</p>
   </section>`;
@@ -121,13 +136,17 @@ export function replayBlock(info: ReplayInfo): string {
 
 const NO_REPLAY: ReplayInfo = { watching: false, check: 'unknown' };
 
-export function caughtScreen(replay: ReplayInfo = NO_REPLAY): string {
+export function caughtScreen(
+  replay: ReplayInfo = NO_REPLAY,
+  reason = caughtReason({ lit: false, running: false, alarm: false }),
+): string {
   return `
   <section class="screen caught-screen" data-screen="caught">
     <div class="panel narrow danger">
       <div class="portrait" ${artStyle('garde')}></div>
       <h2>Pris la main dans le sac</h2>
-      <p class="sub">Un garde vous a attrapé. L’ombre ne pardonne pas l’impatience.</p>
+      <p class="sub why" data-testid="caught-why"><b aria-hidden="true">!</b> ${escapeHtml(reason.why)}</p>
+      <p class="rule" data-testid="caught-rule"><b aria-hidden="true">◆</b> ${escapeHtml(reason.rule)}</p>
       <button class="btn primary" data-action="restart" data-testid="retry">Réessayer</button>
       <button class="btn ghost" data-action="levels">Carte</button>
       ${replayBlock(replay)}
@@ -141,17 +160,22 @@ export function resultScreen(
   hasNext: boolean,
   newRecord: boolean,
   replay: ReplayInfo = NO_REPLAY,
+  title: string = WIN_TITLES[0],
+  nextName: string | null = null,
 ): string {
+  // Les éléments arrivent en file (300 ms d'écart), la prochaine récompense en dernier ;
+  // les boutons, eux, sont là tout de suite : la célébration ne bloque jamais la main.
   return `
   <section class="screen result-screen" data-screen="result">
     <div class="panel with-portrait">
       <div class="portrait side" ${artStyle('ombre')}></div>
       <div class="res-col">
-      <div class="panel-num">Évasion réussie</div>
-      <h2>${escapeHtml(level.name)}</h2>
-      <div class="big-stars" data-stars="${r.stars}">${stars(r.stars)}</div>
-      <div class="rank">Rang : <strong>${escapeHtml(r.rank)}</strong></div>
-      <dl class="stats">
+      <div class="panel-num" ${seq(0)} data-testid="win-title">${escapeHtml(title)}</div>
+      <h2 ${seq(1)}>${escapeHtml(level.name)}</h2>
+      <div class="big-stars" ${seq(2)} data-stars="${r.stars}" aria-label="${r.stars} étoile${r.stars > 1 ? 's' : ''} sur 3">${stars(r.stars)}</div>
+      <p class="perf" ${seq(3)} data-testid="performance">${escapeHtml(performanceLine(r, level.parTime))}</p>
+      <div class="rank" ${seq(4)}>Rang : <strong>${escapeHtml(r.rank)}</strong></div>
+      <dl class="stats" ${seq(5)}>
         <div><dt>Temps</dt><dd>${formatTime(r.time)}${newRecord ? ' <em>record</em>' : ''}</dd></div>
         <div><dt>Butin</dt><dd>${r.loot}/${r.lootTotal}</dd></div>
         <div><dt>Alarmes</dt><dd>${r.alarms}</dd></div>
@@ -159,11 +183,12 @@ export function resultScreen(
       </dl>
       </div>
       <div class="res-col">
-      <ul class="goals">
+      <ul class="goals" ${seq(6)}>
         <li class="ok">✓ S’évader avec la pièce maîtresse</li>
         <li class="${r.allLoot ? 'ok' : ''}">${r.allLoot ? '✓' : '✗'} Rafler tout le butin</li>
         <li class="${r.ghost ? 'ok' : ''}">${r.ghost ? '✓' : '✗'} Aucune alarme</li>
       </ul>
+      <p class="reward" ${seq(7)} data-testid="reward"><b aria-hidden="true">➜</b> ${escapeHtml(nextReward(r, level.parTime, nextName))}</p>
       <div class="row">
         <button class="btn ghost" data-action="restart">Rejouer</button>
         ${hasNext ? '<button class="btn primary" data-action="next" data-testid="next">Casse suivant</button>' : '<button class="btn primary" data-action="finale" data-testid="next">Épilogue</button>'}

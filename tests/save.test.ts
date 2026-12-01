@@ -156,4 +156,27 @@ describe('sauvegarde', () => {
     expect(JSON.parse(mem.getItem(SAVE_KEY)!).v).toBe(SAVE_VERSION);
     expect(new SaveStore(mem).record('galerie').stars).toBe(2);
   });
+  it('migre une sauvegarde v2 : le premier geste guidé est acquis pour qui a déjà joué, pas pour un nouveau', () => {
+    const v2 = (data: object): string => {
+      const payload = JSON.stringify(data);
+      return JSON.stringify({ v: 2, sum: checksum(payload), data: payload });
+    };
+    const settings = { music: 0.6, sfx: 0.8, vibration: true, reducedMotion: false };
+    const veteran = deserialize(
+      v2({ levels: { galerie: { stars: 1, bestTime: 50, ghost: false, allLoot: false } }, settings, heists: 1, createdAt: 3 }),
+    )!;
+    expect(veteran.tutorialDone).toBe(true);
+    expect(veteran.levels.galerie!.stars).toBe(1);
+    expect(veteran.heists).toBe(1);
+    const fresh = deserialize(v2({ levels: {}, settings, heists: 0, createdAt: 3 }))!;
+    expect(fresh.tutorialDone).toBe(false);
+    expect(SAVE_VERSION).toBe(3);
+  });
+  it('le drapeau du premier geste survit à la sauvegarde et se corrige s’il est abîmé', () => {
+    const d = defaultSave(1);
+    expect(d.tutorialDone).toBe(false);
+    d.tutorialDone = true;
+    expect(deserialize(serialize(d))!.tutorialDone).toBe(true);
+    expect(sanitize({ levels: {}, tutorialDone: 'oui' }).tutorialDone).toBe(false);
+  });
 });

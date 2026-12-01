@@ -8,6 +8,12 @@
   --danger: #ff4054;
   --text: #ecebf5;
   --muted: #9aa0c0;
+  /* Seule couleur d'action : le laiton du bouton principal, texte brun très sombre dessus. */
+  --action-hi: #e6b552;
+  --action-lo: #a97a26;
+  --on-action: #1a1205;
+  /* Étoile manquante : contour creux (la forme dit « manquante », pas seulement la couleur). */
+  --star-off: #7d83a8;
   --title: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
   --ui: 'Manrope', 'Segoe UI', system-ui, sans-serif;
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -168,8 +174,8 @@ canvas.game {
   transform: scale(0.97);
 }
 .btn.primary {
-  background: linear-gradient(180deg, #e6b552, #a97a26);
-  color: #1a1205;
+  background: linear-gradient(180deg, var(--action-hi), var(--action-lo));
+  color: var(--on-action);
   border-color: #f1cf86;
   box-shadow: 0 4px 0 #5b4012;
 }

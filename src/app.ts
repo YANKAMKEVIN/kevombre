@@ -11,8 +11,11 @@ import { Game } from './sim/game';
 import type { Replay } from './sim/replay';
 import { scoreHeist, type HeistResult } from './sim/score';
 import { idleInput, type GameEvent } from './sim/types';
+import { Coach } from './ui/coach';
+import type { GuideContext } from './ui/guide';
 import { Hud } from './ui/hud';
 import { focusTarget } from './ui/menuKeys';
+import { caughtReason, titleSeed, winTitle } from './ui/praise';
 import * as S from './ui/screens';
 import type { JeuNatif } from './native/natif';
 import type { ActionRetour, EtatRetour } from './native/retour';
@@ -46,6 +49,20 @@ export class App implements JeuNatif {
   readonly renderer: Renderer;
   readonly hud: Hud;
   readonly touch: TouchControls;
+  /** Premier geste guidé (premier casse, première fois). */
+  readonly coach: Coach;
+  private readonly guide: GuideContext = {
+    tutorialDone: false,
+    levelIndex: 0,
+    playing: false,
+    spectating: false,
+    touch: false,
+    moved: 0,
+  };
+  /** Point de départ de l'Ombre (distance parcourue pour le premier geste). */
+  private readonly spawn = { x: 0, y: 0 };
+  /** Pourquoi le dernier casse a échoué. */
+  private caughtWhy = caughtReason({ lit: false, running: false, alarm: false });
   readonly loop: FixedLoop;
   game: Game;
   levelIndex = 0;
@@ -74,6 +91,7 @@ export class App implements JeuNatif {
       onAimTap: (x, y) => this.input.queueThrow(this.renderer.screenToWorld(x, y)),
       onPause: () => this.pause(),
     });
+    this.coach = new Coach(root);
     this.ui = document.createElement('div');
     this.ui.className = 'ui';
     root.appendChild(this.ui);
@@ -125,13 +143,9 @@ export class App implements JeuNatif {
 
   action(name: string, el?: HTMLElement): void {
     switch (name) {
-      case 'play': {
-        const ids = LEVELS.map((l) => l.id);
-        let next = 0;
-        for (let i = 0; i < LEVELS.length; i++) if (this.save.isUnlocked(ids, i)) next = i;
-        this.brief(next);
+      case 'play':
+        this.brief(this.nextIndex());
         break;
-      }
       case 'levels':
         this.show('levels');
         break;
@@ -176,6 +190,14 @@ export class App implements JeuNatif {
         this.show('options');
         break;
     }
+  }
+
+  /** Dernier casse débloqué : celui que propose le bouton principal de l'accueil. */
+  private nextIndex(): number {
+    const ids = LEVELS.map((l) => l.id);
+    let next = 0;
+    for (let i = 0; i < LEVELS.length; i++) if (this.save.isUnlocked(ids, i)) next = i;
+    return next;
   }
 
   brief(index: number): void {
@@ -223,6 +245,8 @@ export class App implements JeuNatif {
     this.game = new Game(parseLevel(LEVELS[index]!), seed);
     this.renderer.resetCamera(this.game);
     this.renderer.fx.ripples = [];
+    this.spawn.x = this.game.player.pos.x;
+    this.spawn.y = this.game.player.pos.y;
     this.input.clear();
     this.hud.reset();
     if (this.bot) this.bot = new InfiltrationBot(this.game);
@@ -257,7 +281,9 @@ export class App implements JeuNatif {
     this.state = state;
     const playing = state === 'playing';
     this.hud.root.style.display = playing ? '' : 'none';
-    this.touch.setVisible(playing && !this.replays.watching && tactile());
+    // Lu une fois par écran (et non à chaque image) : le guidage montre le joystick ou les touches.
+    this.guide.touch = playing && tactile();
+    this.touch.setVisible(playing && !this.replays.watching && this.guide.touch);
     document.body.dataset.state = state;
     if (state === 'title' || state === 'levels' || state === 'brief' || state === 'finale') this.replays.stop();
     this.replayDom.badge.hidden = !this.replays.watching || (!playing && state !== 'paused');
@@ -266,15 +292,26 @@ export class App implements JeuNatif {
     this.notice = '';
     const total = LEVELS.reduce((s, l) => s + this.save.record(l.id).stars, 0);
     const html: Record<AppState, string> = {
-      title: S.titleScreen(Object.keys(this.save.data.levels).length > 0),
+      title: S.titleScreen(Object.keys(this.save.data.levels).length > 0, {
+        index: this.nextIndex(),
+        name: LEVELS[this.nextIndex()]!.name,
+      }),
       levels: S.levelsScreen(LEVELS, this.save, notice),
       brief: S.briefScreen(LEVELS[this.levelIndex]!, this.levelIndex),
       options: S.optionsScreen(this.save),
       playing: '',
       paused: S.pauseScreen(),
-      caught: S.caughtScreen(replay),
+      caught: S.caughtScreen(replay, this.caughtWhy),
       result: this.lastResult
-        ? S.resultScreen(LEVELS[this.levelIndex]!, this.lastResult, this.levelIndex < LEVELS.length - 1, this.newRecord, replay)
+        ? S.resultScreen(
+            LEVELS[this.levelIndex]!,
+            this.lastResult,
+            this.levelIndex < LEVELS.length - 1,
+            this.newRecord,
+            replay,
+            winTitle(titleSeed(this.levelIndex, this.save.data.heists, this.lastResult.time)),
+            LEVELS[this.levelIndex + 1]?.name ?? null,
+          )
         : '',
       finale: S.finaleScreen(total, LEVELS.length * 3),
     };
@@ -320,6 +357,8 @@ export class App implements JeuNatif {
   }
 
   private onCaught(): void {
+    const g = this.game;
+    this.caughtWhy = caughtReason({ lit: g.light.at(g.player.pos) > 0.5, running: g.player.mode === 'run', alarm: g.alarm });
     this.replayCheck = this.replays.finish(this.game);
     this.vibrate([60, 40, 120]);
     this.state = 'caught';
@@ -363,6 +402,21 @@ export class App implements JeuNatif {
     else if (e.type === 'unlock') this.hud.toast('Grille crochetée.', 1.5);
   }
 
+  /** Main fantôme du premier casse : cachée dès le premier pas, et pour de bon (sauvegarde). */
+  private updateGuide(): void {
+    const c = this.guide;
+    const p = this.game.player.pos;
+    c.tutorialDone = this.save.data.tutorialDone;
+    c.levelIndex = this.levelIndex;
+    c.playing = this.state === 'playing';
+    c.spectating = this.bot !== null || this.replays.watching;
+    c.moved = Math.hypot(p.x - this.spawn.x, p.y - this.spawn.y);
+    if (this.coach.update(c)) {
+      this.save.data.tutorialDone = true;
+      this.save.save();
+    }
+  }
+
   private frame(dt: number): void {
     const g = this.game;
     for (const e of g.drainEvents()) this.dispatch(e);
@@ -373,6 +427,7 @@ export class App implements JeuNatif {
       attract,
       reducedMotion: this.save.data.settings.reducedMotion,
     });
+    this.updateGuide();
     if (this.state === 'playing') {
       const touch = this.input.lastDevice === 'touch';
       this.hud.update(g, dt, touch, this.input.aiming);
