@@ -6,8 +6,8 @@ export const level3: LevelDef = {
   subtitle: 'Serres de la comtesse Orvalle',
   brief: [
     'Le gravier crisse : même à pas de loup, il fait du bruit.',
-    'Lancez un caillou (touche Q ou bouton) pour attirer un garde ailleurs.',
-    'Le tapis de mousse, lui, étouffe vos pas.',
+    'Lance un caillou pour attirer un garde ailleurs.',
+    'Le tapis de mousse, lui, étouffe tes pas.',
   ],
   map: [
     '##################################',

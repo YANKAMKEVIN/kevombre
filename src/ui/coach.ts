@@ -17,8 +17,8 @@ export class Coach {
     this.root.innerHTML = `
       <div class="coach-veil"></div>
       <svg class="coach-hand" data-testid="coach-hand" viewBox="0 0 64 64" aria-hidden="true"><path d="${HAND_PATH}"/></svg>
-      <p class="coach-tip coach-tip-touch" role="note">Glissez le pouce ici pour avancer dans l’ombre</p>
-      <p class="coach-tip coach-tip-keys" role="note"><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou <kbd>↑</kbd><kbd>↓</kbd> : avancez dans l’ombre</p>`;
+      <p class="coach-tip coach-tip-touch" role="note">Glisse le pouce ici pour avancer dans l’ombre</p>
+      <p class="coach-tip coach-tip-keys" role="note"><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou <kbd>↑</kbd><kbd>↓</kbd> : avance dans l’ombre</p>`;
     parent.appendChild(this.root);
   }
 

@@ -32,14 +32,14 @@ describe('victoire : titre, exploit, prochaine récompense', () => {
     expect(performanceLine(res({}), 70)).toBe('Tout le butin, pas une alarme, et 30 s d’avance sur la référence.');
     expect(performanceLine(res({ time: 80 }), 70)).toBe('Tout le butin et pas une alarme, en 1:20.0.');
     expect(performanceLine(res({ stars: 2, allLoot: false, loot: 1 }), 70)).toBe(
-      'Pas une alarme en 0:40.0, mais une pièce de butin vous attend encore.',
+      'Pas une alarme en 0:40.0, mais une pièce de butin t’attend encore.',
     );
     expect(performanceLine(res({ stars: 2, allLoot: false, loot: 0, lootTotal: 3 }), 70)).toContain(
-      '3 pièces de butin vous attendent',
+      '3 pièces de butin t’attendent',
     );
     expect(performanceLine(res({ stars: 2, ghost: false, alarms: 2 }), 70)).toBe('Tout le butin en poche, malgré 2 alarmes.');
     expect(performanceLine(res({ stars: 1, ghost: false, alarms: 1, allLoot: false, loot: 0 }), 70)).toBe(
-      'La pièce maîtresse est à vous, malgré 1 alarme et 2 pièces oubliées.',
+      'La pièce maîtresse est à toi, malgré 1 alarme et 2 pièces oubliées.',
     );
   });
 

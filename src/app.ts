@@ -220,7 +220,7 @@ export class App implements JeuNatif {
     this.bot = null;
     this.replays.watch(replay);
     this.begin(index, replay.seed);
-    this.hud.toast('Rejeu : regardez la partie. Échap pour la pause.', 4);
+    this.hud.toast('Rejeu : regarde la partie. Échap pour la pause.', 4);
   }
 
   /** Lit un fichier de rejeu : le regarde s'il est valide, sinon explique pourquoi sur la carte. */
@@ -394,9 +394,9 @@ export class App implements JeuNatif {
     this.renderer.fx.onEvent(e);
     this.audio.onEvent(e, this.game.player.pos);
     if (this.state !== 'playing') return;
-    if (e.type === 'target') this.hud.toast('Pièce maîtresse volée ! Filez vers la sortie.', 3.5);
+    if (e.type === 'target') this.hud.toast('Pièce maîtresse volée ! File vers la sortie.', 3.5);
     else if (e.type === 'alarm') {
-      this.hud.toast('Alarme ! Cachez-vous, elle finira par retomber.', 3);
+      this.hud.toast('Alarme ! Cache-toi, elle finira par retomber.', 3);
       this.vibrate([80]);
     } else if (e.type === 'takedown') this.hud.toast('Garde neutralisé… pour un moment.', 2);
     else if (e.type === 'unlock') this.hud.toast('Grille crochetée.', 1.5);

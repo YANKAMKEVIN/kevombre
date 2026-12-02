@@ -6,7 +6,7 @@ export const level6: LevelDef = {
   subtitle: 'Observatoire Nocturne, toit de la ville',
   brief: [
     'Le dernier coup : gardes, caméras, gravier et grilles.',
-    'Éteignez, distrayez, contournez. Chaque outil compte.',
+    'Éteins, distrais, contourne. Chaque outil compte.',
     'Le Cœur d’opale repose sous la coupole. Bonne chance, Ombre.',
   ],
   map: [

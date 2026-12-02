@@ -7,7 +7,7 @@ export const level5: LevelDef = {
   brief: [
     'Beaucoup de monde ce soir : le fumigène coupe toutes les lignes de vue.',
     'Pendant une alarme, les gardes sont plus rapides et plus attentifs.',
-    'Trois étoiles = aucune alarme. Prenez votre temps.',
+    'Trois étoiles = aucune alarme. Prends ton temps.',
   ],
   map: [
     '####################################',

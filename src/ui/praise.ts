@@ -10,11 +10,11 @@ export const WIN_TITLES = [
   'Évasion réussie',
   'Disparu dans la nuit',
   'Envolé avant l’aube',
-  'Le butin est à vous',
+  'Le butin est à toi',
   'Une ombre parmi les ombres',
   'À pas de velours',
-  'La nuit vous couvre',
-  'Personne ne vous a suivi',
+  'La nuit te couvre',
+  'Personne ne t’a suivi',
 ] as const;
 
 /** Titre de victoire tiré d'une graine (casse, nombre d'évasions, temps). */
@@ -40,11 +40,11 @@ export function performanceLine(r: HeistResult, parTime: number): string {
       : `Tout le butin et pas une alarme, en ${formatTime(r.time)}.`;
   }
   if (r.ghost) {
-    const rest = left > 1 ? `${left} pièces de butin vous attendent` : 'une pièce de butin vous attend';
+    const rest = left > 1 ? `${left} pièces de butin t’attendent` : 'une pièce de butin t’attend';
     return `Pas une alarme en ${formatTime(r.time)}, mais ${rest} encore.`;
   }
   if (r.allLoot) return `Tout le butin en poche, malgré ${pl(r.alarms, 'alarme', 'alarmes')}.`;
-  return `La pièce maîtresse est à vous, malgré ${pl(r.alarms, 'alarme', 'alarmes')} et ${pl(left, 'pièce oubliée', 'pièces oubliées')}.`;
+  return `La pièce maîtresse est à toi, malgré ${pl(r.alarms, 'alarme', 'alarmes')} et ${pl(left, 'pièce oubliée', 'pièces oubliées')}.`;
 }
 
 /** Ce qui attend le joueur : affiché en dernier sur l'écran de victoire. */
@@ -53,7 +53,7 @@ export function nextReward(r: HeistResult, parTime: number, nextLevel: string | 
   if (!r.ghost) return 'Prochaine étoile : s’évader sans déclencher la moindre alarme.';
   if (r.takedowns > 0) return 'Rang Spectre : refaire le casse sans neutraliser un seul garde.';
   if (r.time > parTime) return `Rang Spectre : passer sous la référence de ${formatTime(parTime)}.`;
-  return nextLevel ? `Rang Spectre décroché. Casse suivant : ${nextLevel}.` : 'Rang Spectre décroché. L’épilogue vous attend.';
+  return nextLevel ? `Rang Spectre décroché. Casse suivant : ${nextLevel}.` : 'Rang Spectre décroché. L’épilogue t’attend.';
 }
 
 /** Ce qu'on sait de l'instant où l'Ombre s'est fait prendre (lu dans la partie, jamais modifiée). */
@@ -70,21 +70,21 @@ export interface CaughtFacts {
 export function caughtReason(f: CaughtFacts): { why: string; rule: string } {
   if (f.lit)
     return {
-      why: 'Un garde vous a vu en pleine lumière.',
-      rule: 'Restez dans l’ombre : dans le noir, on vous repère bien moins vite.',
+      why: 'Un garde t’a vu en pleine lumière.',
+      rule: 'Reste dans l’ombre : dans le noir, on te repère bien moins vite.',
     };
   if (f.running)
     return {
-      why: 'Vous couriez : vos pas ont attiré le garde.',
-      rule: 'La course s’entend de loin : près d’un garde, avancez doucement.',
+      why: 'Tu courais : tes pas ont attiré le garde.',
+      rule: 'La course s’entend de loin : près d’un garde, avance doucement.',
     };
   if (f.alarm)
     return {
-      why: 'L’alarme a lancé les gardes à vos trousses.',
-      rule: 'Quand l’alarme sonne, cachez-vous : elle finit par retomber.',
+      why: 'L’alarme a lancé les gardes à tes trousses.',
+      rule: 'Quand l’alarme sonne, cache-toi : elle finit par retomber.',
     };
   return {
-    why: 'Un garde vous a surpris de trop près.',
-    rule: 'Attendez qu’il ait le dos tourné avant de passer.',
+    why: 'Un garde t’a surpris de trop près.',
+    rule: 'Attends qu’il ait le dos tourné avant de passer.',
   };
 }

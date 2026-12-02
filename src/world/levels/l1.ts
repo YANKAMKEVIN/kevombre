@@ -5,9 +5,9 @@ export const level1: LevelDef = {
   name: 'La Galerie endormie',
   subtitle: 'Musée Vermeil, minuit',
   brief: [
-    'Restez dans l’ombre : la lumière vous trahit.',
-    'Avancez doucement (joystick léger ou touche C) pour rester silencieux.',
-    'Volez l’Opale bleue, puis filez par la sortie à l’est.',
+    'Reste dans l’ombre : la lumière te trahit.',
+    'Avance doucement, joystick à peine poussé, pour rester silencieux.',
+    'Vole l’Opale bleue, puis file par la sortie à l’est.',
   ],
   map: [
     '##############################',

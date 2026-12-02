@@ -27,7 +27,7 @@ export class Hud {
         <div class="hud-vis"><span class="eye">◉</span><div class="bar"><i data-k="vis"></i></div><span class="mode" data-k="mode"></span></div>
         <div class="hud-kit" data-k="kit"></div>
       </div>
-      <div class="hud-aim" data-k="aim">Touchez l’endroit où lancer le caillou</div>`;
+      <div class="hud-aim" data-k="aim">Touche l’endroit où lancer le caillou</div>`;
     parent.appendChild(this.root);
   }
 
@@ -64,7 +64,7 @@ export class Hud {
   update(game: Game, dt: number, touch: boolean, aiming: boolean): void {
     this.set('level', game.level.def.name);
     const hasTarget = game.level.target !== null;
-    this.set('obj', game.hasTarget || !hasTarget ? '➜ Rejoignez la sortie' : '◇ Volez la pièce maîtresse');
+    this.set('obj', game.hasTarget || !hasTarget ? '➜ Rejoins la sortie' : '◇ Vole la pièce maîtresse');
     this.set('loot', `<b>◆</b> ${game.lootTaken}/${game.lootTotal}`);
     this.set('time', formatTime(game.stats.time));
     this.toggle('alarm', 'on', game.alarm);
