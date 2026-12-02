@@ -22,7 +22,8 @@ export function chevauchements(page: Page, tolerance = 4): Promise<string[]> {
     const out: string[] = [];
     for (let i = 0; i < visibles.length; i++)
       for (let j = i + 1; j < visibles.length; j++) {
-        const a = visibles[i]!, b = visibles[j]!;
+        const a = visibles[i]!,
+          b = visibles[j]!;
         if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
         const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
         const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
