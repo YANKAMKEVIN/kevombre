@@ -991,3 +991,41 @@ canvas.game {
     transform: none;
   }
 }
+
+/* Écart 3 du comparatif top 10 : rien ne se superpose sur un petit téléphone.
+   Debout et étroit, l'objectif passe sous les pastilles (butin, chrono, pause) au lieu de glisser dessous. */
+@media (max-width: 480px) {
+  .hud-tl {
+    right: 16px;
+  }
+  .hud-level {
+    max-width: calc(100% - 210px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hud-obj {
+    margin-top: 22px;
+  }
+}
+@media (max-width: 480px) and (pointer: coarse) {
+  /* la jauge de discrétion, l'alarme et les messages descendent d'autant */
+  .hud-bottom {
+    top: calc(84px + var(--safe-t));
+  }
+  .hud-alarm {
+    top: calc(126px + var(--safe-t));
+  }
+  .hud-toast,
+  :root.natif .hud-toast {
+    top: calc(166px + var(--safe-t));
+  }
+}
+/* Couché et peu haut : le message du casse se pose sous le HUD du haut, loin de la consigne du joystick. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hud-toast,
+  :root.natif .hud-toast {
+    top: calc(58px + var(--safe-t));
+    max-width: min(440px, 56vw);
+  }
+}

@@ -5,8 +5,8 @@ export const level4: LevelDef = {
   name: 'La Salle des coffres',
   subtitle: 'Banque Aurifère, sous-sol',
   brief: [
-    'Les caméras balaient la salle : passez quand leur regard s’éloigne.',
-    'Une caméra qui vous repère appelle les deux gardes les plus proches.',
+    'Les caméras balaient la salle : passe quand leur regard s’éloigne.',
+    'Une caméra qui te repère appelle les deux gardes les plus proches.',
     'Les grilles verrouillées se crochètent (action maintenue, immobile).',
   ],
   map: [

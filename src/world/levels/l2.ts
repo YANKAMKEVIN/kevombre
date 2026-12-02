@@ -6,8 +6,8 @@ export const level2: LevelDef = {
   subtitle: 'Grand Hôtel Céladon, 1 h du matin',
   brief: [
     'Les interrupteurs plongent une salle dans le noir.',
-    'Un garde dans l’obscurité voit beaucoup moins loin que vous.',
-    'Approchez un garde de dos pour le neutraliser (action maintenue).',
+    'Un garde dans l’obscurité voit beaucoup moins loin que toi.',
+    'Approche un garde de dos pour le neutraliser (action maintenue).',
   ],
   map: [
     '################################',
