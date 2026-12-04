@@ -96,12 +96,14 @@ try {
   // Charge les polices depuis les fichiers de l'appli (elles ne sont lues qu'à leur premier usage).
   await page
     .evaluate(() =>
-      Promise.all(['700 20px Cinzel', '600 20px Manrope'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready),
+      Promise.all(['400 20px "Major Mono Display"', '600 20px Manrope'].map((f) => document.fonts.load(f))).then(
+        () => document.fonts.ready,
+      ),
     )
     .catch(() => {});
   check(
     await page.evaluate(() =>
-      ['Cinzel', 'Manrope'].every((n) =>
+      ['Major Mono Display', 'Manrope'].every((n) =>
         [...document.fonts].some((f) => f.family.replace(/"/g, '') === n && f.status === 'loaded'),
       ),
     ),
@@ -230,8 +232,8 @@ try {
   await shot('5-paysage');
   await rotate(page, 0);
 
-  // « Quitter le casse » au doigt : la carte ; retour : le titre ; retour : l'appli se ferme.
-  await toucherVers(page, 'text=Quitter le casse', '« Quitter le casse » au doigt : la carte', ecran, 'levels');
+  // « Se replier » au doigt : la carte ; retour : le titre ; retour : l'appli se ferme.
+  await toucherVers(page, 'text=Se replier', '« Se replier » au doigt : la carte', ecran, 'levels');
   await retourVers(page, 'retour sur la carte : titre', ecran, 'title');
   await sleep(800);
   await back();

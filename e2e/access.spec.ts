@@ -102,7 +102,7 @@ test.describe('clavier', () => {
       (window as unknown as { blurs: number }).blurs = 0;
       addEventListener('blur', () => (window as unknown as { blurs: number }).blurs++);
     });
-    // Comme un joueur : Entrée sur « Jouer » puis « Commencer » (le bouton disparaît, le focus avec).
+    // Comme un joueur : Entrée sur « Passer à l’acte » puis « Entrer » (le bouton disparaît, le focus avec).
     await page.keyboard.press('Enter');
     await page.keyboard.press('Enter');
     expect(await state(page)).toBe('playing');
@@ -231,7 +231,7 @@ test('titre et épilogue ne glissent pas : le lent zoom du décor ne crée pas d
 test.describe('petit téléphone (320×568)', () => {
   test.skip(({ isMobile }) => !isMobile, 'profil mobile uniquement');
 
-  test('briefing : « Commencer » reste à l’écran et se touche, le texte défile derrière', async ({ page }) => {
+  test('briefing : « Entrer » reste à l’écran et se touche, le texte défile derrière', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await open(page);
     await page.getByTestId('play').tap();

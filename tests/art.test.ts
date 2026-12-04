@@ -27,7 +27,7 @@ describe('identité « Pénombre »', () => {
   it('le titre, le logo et le manifeste portent le nom du jeu', async () => {
     const { readFileSync } = await import('node:fs');
     expect(readFileSync('index.html', 'utf8')).toContain('<title>Pénombre</title>');
-    expect(titleScreen(false)).toContain('PÉN<span>OMBRE</span>');
+    expect(titleScreen(false)).toContain('<h1 class="logo" aria-label="Pénombre">');
     const manifest = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8')) as {
       name: string;
       icons: { src: string }[];

@@ -96,7 +96,7 @@ test('une sauvegarde corrompue ne casse pas le jeu', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('kevombre.save', '{corrompu'));
   const errors = watchErrors(page);
   await page.goto('/');
-  await expect(page.getByTestId('play')).toHaveText(/Jouer/);
+  await expect(page.getByTestId('play')).toHaveText(/Passer à l’acte/);
   expect(errors).toEqual([]);
 });
 
@@ -111,7 +111,7 @@ test('localStorage indisponible : le jeu démarre et se joue quand même', async
   });
   const errors = watchErrors(page);
   await page.goto('/');
-  await expect(page.getByTestId('play')).toHaveText(/Jouer/);
+  await expect(page.getByTestId('play')).toHaveText(/Passer à l’acte/);
   await page.evaluate(() => window.__kev!.start(0, 1));
   expect(await state(page)).toBe('playing');
   expect(errors).toEqual([]);
