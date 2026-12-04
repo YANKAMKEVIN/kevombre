@@ -1,0 +1,417 @@
+/* Le plan : l'accueil (plan d'architecte, trajet en pointillés, ronde de la lampe torche)
+   et la carte des casses (les missions sont les étapes d'un trajet). */
+
+/* ---------- Plan d'architecte de l'accueil ---------- */
+/* Fixé (et non absolu) : rien ici ne doit agrandir la zone qui défile sous le doigt. */
+.plan {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.plan svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.plan path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.plan-murs {
+  stroke: var(--trait);
+  stroke-width: 2.5;
+}
+.plan-details {
+  stroke: var(--trait);
+  stroke-width: 1;
+}
+.plan-trajet {
+  stroke: var(--repere);
+  stroke-width: 3;
+  stroke-dasharray: 9 8;
+  stroke-linecap: round;
+}
+.plan-cible {
+  stroke: var(--torche);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+/* Le mouvement du jeu : le faisceau de la lampe torche suit lentement le trajet, de l'entrée à la croix.
+   Seul `transform` est animé (aucun calcul de mise en page, aucun filtre). */
+.torche {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 70vmin;
+  height: 70vmin;
+  margin: -35vmin 0 0 -35vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 209, 75, 0.36) 0, rgba(242, 209, 75, 0.17) 36%, rgba(242, 209, 75, 0) 68%);
+  pointer-events: none;
+  transform: translate(var(--x2), var(--y2));
+  animation: ronde 30s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes ronde {
+  0% {
+    transform: translate(var(--x0), var(--y0));
+  }
+  14% {
+    transform: translate(var(--x1), var(--y1));
+  }
+  36% {
+    transform: translate(var(--x2), var(--y2));
+  }
+  62% {
+    transform: translate(var(--x3), var(--y3));
+  }
+  82% {
+    transform: translate(var(--x4), var(--y4));
+  }
+  100% {
+    transform: translate(var(--x5), var(--y5));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .torche {
+    animation: none;
+  }
+}
+
+/* ---------- Accueil : la feuille du titre et la feuille du menu ---------- */
+.title-screen {
+  flex-direction: row;
+  gap: clamp(20px, 5vw, 72px);
+}
+.logo-wrap {
+  width: min(520px, 54vw);
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transform: rotate(-1.2deg);
+}
+/* Les trois premières lettres au trait fin, « OMBRE » en capitales pleines : le mot passe dans l'ombre. */
+.logo {
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: min(80px, calc((54vw - 36px) / 6.05));
+  line-height: 1;
+  margin: 4px 0 0;
+  white-space: nowrap;
+  color: var(--encre);
+}
+.tagline {
+  font-size: clamp(9px, 1.5vw, 11px);
+}
+.reperage {
+  position: relative;
+  margin: 2px 0 0;
+  height: clamp(100px, 26vh, 210px);
+  background-position: center 62%;
+  transform: rotate(1.1deg);
+}
+.reperage figcaption {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 3px 8px 2px;
+  background: #f7f7f2;
+  color: var(--crayon);
+  font-family: var(--title);
+  text-transform: lowercase;
+  font-size: 9.5px;
+}
+.title-screen .menu {
+  padding: 14px;
+}
+.title-screen .hint {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: calc(12px + var(--safe-b));
+  margin: 0 auto;
+}
+/* Le bouton principal : le verbe sur la première ligne, le casse proposé dessous. */
+.btn-play {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  align-content: center;
+  column-gap: 12px;
+  row-gap: 1px;
+  min-height: 64px;
+  font-size: 17px;
+  letter-spacing: 0.07em;
+}
+.btn-play::before {
+  grid-row: 1 / span 2;
+}
+.btn-play.primary::after {
+  top: 13%;
+  bottom: 47%;
+}
+.btn-sub {
+  font-family: var(--ui);
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--crayon);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menu-more {
+  display: flex;
+  gap: 10px;
+}
+.menu-more .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+}
+/* Téléphone debout : la feuille du titre en haut, le plan visible entre les deux,
+   le bouton principal sous le pouce, centré à 75 % de la hauteur. */
+@media (orientation: portrait) {
+  .title-screen .logo-wrap {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: calc(6% + var(--safe-t));
+    width: auto;
+    max-width: 440px;
+    margin: 0 auto;
+  }
+  .logo {
+    font-size: min(60px, calc((100vw - 68px) / 6.05));
+  }
+  .tagline {
+    font-size: clamp(8.5px, 2.6vw, 11px);
+  }
+  .reperage {
+    height: clamp(90px, calc(63vh - 270px), 280px);
+  }
+  .title-screen .menu {
+    position: absolute;
+    left: 50%;
+    top: 75%;
+    /* 14 px de marge de la feuille + la moitié du bouton (64 px) : son centre tombe à 75 %. */
+    transform: translate(-50%, -46px);
+  }
+  .title-screen .btn-play {
+    height: 64px;
+  }
+}
+@media (orientation: portrait) and (max-height: 520px) {
+  .reperage {
+    display: none;
+  }
+}
+
+/* ---------- Carte des casses : chaque mission est une étape du trajet ---------- */
+.screen-head {
+  padding: 8px 14px 8px 8px;
+}
+.screen-head h2,
+.screen-head .btn {
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .screen-head {
+    gap: 8px;
+  }
+  .screen-head h2 {
+    font-size: clamp(13px, 4.1vw, 17px);
+  }
+  .screen-head .total {
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  .screen-head .btn::before {
+    display: none;
+  }
+  .screen-head .btn {
+    padding-left: 10px;
+  }
+}
+.card {
+  pointer-events: auto;
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  padding: 10px 12px 12px;
+  /* La fiche est suspendue au trajet : son bord haut est le pointillé. */
+  border: 0;
+  border-top: 3px dashed var(--repere);
+  border-radius: 1px;
+  text-align: left;
+  color: var(--encre);
+  font-family: var(--ui);
+  background-color: var(--calque);
+  background-image:
+    linear-gradient(rgba(15, 27, 51, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 27, 51, 0.05) 1px, transparent 1px);
+  background-size:
+    100% 32px,
+    32px 100%;
+  box-shadow: 0 12px 26px rgba(3, 8, 20, 0.45);
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    box-shadow 0.2s;
+}
+.card:not(.locked):hover {
+  transform: translateY(-2px);
+}
+/* Pointillé jusqu'à l'étape suivante. */
+.card::after {
+  content: '';
+  position: absolute;
+  left: 100%;
+  top: -3px;
+  width: 28px;
+  border-top: 3px dashed var(--repere);
+}
+.card:nth-child(3n)::after,
+.card:last-child::after {
+  display: none;
+}
+.card-photo {
+  display: block;
+  height: 104px;
+  margin-bottom: 6px;
+  border: 4px solid #f7f7f2;
+  outline: 1px solid rgba(15, 27, 51, 0.35);
+  background:
+    var(--art, none) center 35% / cover no-repeat,
+    var(--ink);
+}
+/* Repère numéroté de l'étape, posé sur le trajet. */
+.card-num {
+  position: absolute;
+  left: -13px;
+  top: -19px;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 2.5px solid var(--repere);
+  border-radius: 50%;
+  background: var(--calque);
+  font-family: var(--title);
+  /* Chiffres romains au trait fin (les capitales de la police sont pleines). */
+  text-transform: lowercase;
+  font-size: 13px;
+  color: var(--repere-encre);
+}
+.card-name {
+  font-family: var(--title);
+  text-transform: lowercase;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.card-sub {
+  color: var(--crayon);
+  font-size: 13px;
+}
+.card-time {
+  white-space: nowrap;
+  font-family: var(--title);
+  text-transform: lowercase;
+  color: var(--crayon);
+  font-size: 10.5px;
+}
+/* Casse pas encore repéré : photo hachurée, trajet et repère au crayon gris. */
+.card.locked {
+  cursor: not-allowed;
+  border-top-color: var(--star-off);
+  color: var(--crayon);
+}
+.card.locked .card-photo {
+  background:
+    repeating-linear-gradient(45deg, rgba(237, 237, 230, 0.5) 0 2px, rgba(15, 27, 51, 0.5) 2px 8px),
+    var(--art, none) center 35% / cover no-repeat,
+    var(--ink);
+}
+.card.locked .card-num {
+  border-color: var(--star-off);
+  color: var(--crayon);
+}
+
+/* Téléphone debout : le trajet descend le long du bord gauche, une fiche par étape. */
+@media (max-width: 560px) and (orientation: portrait) {
+  .levels-screen {
+    gap: 14px;
+  }
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .card {
+    grid-template-columns: 78px 1fr auto;
+    column-gap: 12px;
+    align-content: center;
+    min-height: 86px;
+    margin-left: 46px;
+    padding: 8px 12px 8px 8px;
+    border-top: 0;
+  }
+  .card-photo {
+    grid-row: 1 / span 3;
+    height: auto;
+    min-height: 66px;
+    margin: 0;
+  }
+  .card-name,
+  .card-sub {
+    grid-column: 2 / 4;
+  }
+  .card-sub {
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-time {
+    align-self: center;
+  }
+  .card-num {
+    left: -46px;
+    top: 50%;
+    margin-top: -17px;
+  }
+  .card::after,
+  .card:nth-child(3n)::after {
+    display: block;
+    left: -30.5px;
+    top: calc(50% + 17px);
+    width: 0;
+    height: calc(100% - 24px);
+    border-top: 0;
+    border-left: 3px dashed var(--repere);
+  }
+  .card:last-child::after {
+    display: none;
+  }
+  .card.locked::after {
+    border-left-color: var(--star-off);
+  }
+}
+/* Très étroit : le record passe sous les étoiles, les deux petits boutons de l'accueil se resserrent. */
+@media (max-width: 360px) and (orientation: portrait) {
+  .card-photo {
+    grid-row: 1 / span 4;
+  }
+  .card-time {
+    grid-column: 2 / 4;
+  }
+  .menu-more .btn {
+    font-size: 11.5px;
+    letter-spacing: 0.03em;
+  }
+}

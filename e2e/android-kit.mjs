@@ -72,7 +72,7 @@ export async function back() {
  * Sans attendre la fin si `background` (pour lire l'état du jeu pendant l'appui). */
 export async function tapOn(page, sel, { holdMs = 0, background = false, fx = 0.5, fy = 0.5 } = {}) {
   await front();
-  // « text=Jouer » : le bouton (ou lien) visible dont le texte commence par « Jouer »
+  // « text=Options » : le bouton (ou lien) visible dont le texte commence par « Options »
   const find = (s) =>
     s.startsWith('text=')
       ? [...document.querySelectorAll('button, a, [role=button]')].find(

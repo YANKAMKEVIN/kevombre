@@ -1,6 +1,7 @@
 import type { HeistResult } from '../sim/score';
 import type { SaveStore } from '../save/save';
 import type { LevelDef } from '../world/types';
+import { cartouche, cote, planFond } from './calque/decor';
 import { escapeHtml, formatTime, ROMAN, stars } from './format';
 import { caughtReason, nextReward, performanceLine, WIN_TITLES } from './praise';
 
@@ -28,18 +29,21 @@ export function titleScreen(canContinue: boolean, next: NextHeist = { index: 0, 
   const sub = next.name
     ? `<small class="btn-sub">Casse ${ROMAN[next.index] ?? next.index + 1} · ${escapeHtml(next.name)}</small>`
     : '';
+  // Le verbe du jeu : on ne « joue » pas un cambriolage, on passe à l'acte.
   return `
-  <section class="screen title-screen has-art" data-screen="title" ${artStyle('titre')}>
-    <div class="logo-wrap">
-      <div class="logo-orn">✦ ━━━━ ✦</div>
-      <h1 class="logo">PÉN<span>OMBRE</span></h1>
-      <p class="tagline">Cambriolages au clair de lune</p>
+  <section class="screen title-screen" data-screen="title">
+    ${planFond()}
+    <div class="logo-wrap calque">
+      ${cartouche(['Plan n° 07', 'Éch. 1:50', 'Sans lune'])}
+      <h1 class="logo" aria-label="Pénombre"><span aria-hidden="true">pén</span><span class="logo-ombre" aria-hidden="true">OMBRE</span></h1>
+      ${cote('Cambriolages au clair de lune', true)}
+      <figure class="reperage" ${artStyle('titre')}><figcaption>Repérage · les toits, 23 h 40</figcaption></figure>
     </div>
-    <nav class="menu">
-      <button class="btn primary btn-play" data-action="play" data-testid="play"><span>${canContinue ? 'Continuer' : 'Jouer'}</span>${sub}</button>
+    <nav class="menu calque" aria-label="Menu principal">
+      <button class="btn primary btn-play" data-action="play" data-testid="play"><span>${canContinue ? 'Reprendre le casse' : 'Passer à l’acte'}</span>${sub}</button>
       <div class="menu-more">
-        <button class="btn ghost small" data-action="levels" data-testid="levels">Les casses</button>
-        <button class="btn ghost small" data-action="options">Options</button>
+        <button class="btn small" data-action="levels" data-testid="levels">Les casses</button>
+        <button class="btn small" data-action="options">Options</button>
       </div>
     </nav>
     <p class="hint">Clavier : ZQSD/WASD · Maj courir · C discrétion · E action · F caillou · R fumigène</p>
@@ -57,6 +61,7 @@ export function levelsScreen(levels: readonly LevelDef[], save: SaveStore, notic
       const open = save.isUnlocked(ids, i);
       return `
       <button class="card ${open ? '' : 'locked'}" ${artStyle(l.id)} ${open ? `data-action="brief" data-level="${i}"` : 'disabled'} data-testid="level-${i}"${i === current ? ' data-focus' : ''}>
+        <span class="card-photo"></span>
         <span class="card-num">${ROMAN[i] ?? i + 1}</span>
         <span class="card-name">${escapeHtml(l.name)}</span>
         <span class="card-sub">${escapeHtml(l.subtitle)}</span>
@@ -68,14 +73,14 @@ export function levelsScreen(levels: readonly LevelDef[], save: SaveStore, notic
   const total = levels.reduce((s, l) => s + save.record(l.id).stars, 0);
   return `
   <section class="screen levels-screen" data-screen="levels">
-    <header class="screen-head">
-      <button class="btn small ghost" data-action="title">‹ Retour</button>
+    <header class="screen-head calque">
+      <button class="btn small" data-action="title">‹ Retour</button>
       <h2>Les casses</h2>
       <span class="total">★ ${total}/${levels.length * 3}</span>
     </header>
     ${notice ? `<p class="notice" role="alert" data-testid="notice">${escapeHtml(notice)}</p>` : ''}
     <div class="cards">${cards}</div>
-    <div class="row replay-row">
+    <div class="row replay-row calque">
       <button class="btn small ghost" data-action="import-replay" data-testid="import-replay">Regarder un rejeu</button>
     </div>
   </section>`;
@@ -86,6 +91,7 @@ export function briefScreen(level: LevelDef, index: number): string {
   <section class="screen brief-screen" data-screen="brief">
     <div class="panel with-art">
       <div class="panel-art" ${artStyle(level.id)}></div>
+      ${cartouche(['Ordre de mission', 'Trajet prévu'])}
       <div class="panel-num">Casse ${ROMAN[index] ?? index + 1}</div>
       <h2>${escapeHtml(level.name)}</h2>
       <p class="sub">${escapeHtml(level.subtitle)}</p>
@@ -97,7 +103,7 @@ export function briefScreen(level: LevelDef, index: number): string {
       </div>
       <div class="row">
         <button class="btn ghost" data-action="levels">Carte</button>
-        <button class="btn primary" data-action="start" data-testid="start">Commencer</button>
+        <button class="btn primary" data-action="start" data-testid="start">Entrer</button>
       </div>
     </div>
   </section>`;
@@ -107,11 +113,12 @@ export function pauseScreen(): string {
   return `
   <section class="screen pause-screen" data-screen="pause">
     <div class="panel narrow">
+      ${cartouche(['Casse en cours', 'Lampe éteinte'])}
       <h2>Pause</h2>
       <button class="btn primary" data-action="resume" data-testid="resume">Reprendre</button>
       <button class="btn" data-action="restart">Recommencer</button>
       <button class="btn" data-action="options">Options</button>
-      <button class="btn ghost" data-action="levels">Quitter le casse</button>
+      <button class="btn ghost" data-action="levels">Se replier</button>
     </div>
   </section>`;
 }
@@ -144,6 +151,7 @@ export function caughtScreen(
   <section class="screen caught-screen" data-screen="caught">
     <div class="panel narrow danger">
       <div class="portrait" ${artStyle('garde')}></div>
+      ${cartouche(['Plan compromis', 'À revoir'])}
       <h2>Pris la main dans le sac</h2>
       <p class="sub why" data-testid="caught-why"><b aria-hidden="true">!</b> ${escapeHtml(reason.why)}</p>
       <p class="rule" data-testid="caught-rule"><b aria-hidden="true">◆</b> ${escapeHtml(reason.rule)}</p>
@@ -201,8 +209,10 @@ export function resultScreen(
 
 export function finaleScreen(totalStars: number, max: number): string {
   return `
-  <section class="screen finale-screen has-art" data-screen="finale" ${artStyle('fin')}>
-    <div class="panel">
+  <section class="screen finale-screen" data-screen="finale">
+    <div class="panel with-art">
+      <div class="panel-art" ${artStyle('fin')}></div>
+      ${cartouche(['Dossier classé', 'Six plans sur six'])}
       <div class="panel-num">Épilogue</div>
       <h2>La ville ne saura jamais</h2>
       <p class="sub">Le Cœur d’opale a disparu à l’aube. Les journaux parlent d’un fantôme à l’écharpe jade.</p>
@@ -217,6 +227,7 @@ export function optionsScreen(save: SaveStore): string {
   return `
   <section class="screen options-screen" data-screen="options">
     <div class="panel narrow">
+      ${cartouche(['Réglages', 'Matériel'])}
       <h2>Options</h2>
       <label class="opt">Musique <input type="range" min="0" max="1" step="0.05" value="${s.music}" data-setting="music"></label>
       <label class="opt">Effets <input type="range" min="0" max="1" step="0.05" value="${s.sfx}" data-setting="sfx"></label>

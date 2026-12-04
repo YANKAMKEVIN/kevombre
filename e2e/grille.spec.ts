@@ -112,7 +112,7 @@ test.describe('grille au doigt (téléphone debout)', () => {
     expect(await lowContrast(page, '.ui'), 'contrastes de l’accueil').toEqual([]);
     expect(await smallTargets(page), 'cibles de l’accueil').toEqual([]);
 
-    // Avant de jouer : deux touchers au plus (Jouer, puis Commencer sur le briefing).
+    // Avant de jouer : deux touchers au plus (Passer à l’acte, puis Entrer sur le briefing).
     let taps = 0;
     await page.getByTestId('play').tap();
     taps++;

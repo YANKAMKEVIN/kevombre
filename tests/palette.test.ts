@@ -10,40 +10,56 @@ const token = (name: string): Rgb => {
 };
 /** Couleur translucide posée sur un fond opaque (alpha composé, comme à l'écran). */
 const over = (c: Rgb, a: number, bg: Rgb): Rgb => c.map((v, i) => v * a + bg[i]! * (1 - a)) as Rgb;
-// Panneau des fenêtres : rgba(13, 16, 34, 0.86) sur la nuit (pire cas : rien de plus sombre derrière).
-const panel = over([13, 16, 34], 0.86, token('night'));
+// Voile des écrans de pause et de fin : le plan à 86 % sur le casse en cours (pire cas : une lampe du décor derrière).
+const voile = over(token('night'), 0.86, [255, 207, 122]);
+// Fonds du HUD : rgba(10, 20, 40, 0.78) sur un sol éclairé du casse.
+const hud = over([10, 20, 40], 0.78, [120, 110, 90]);
 const CVD: Deficiency[] = ['protanopie', 'deutéranopie', 'tritanopie'];
 
 describe('palette : lisibilité (4,5:1 au moins)', () => {
-  it('textes sur la nuit et sur le panneau', () => {
-    for (const bg of [token('night'), token('ink'), panel]) {
-      for (const fg of ['text', 'muted', 'brass', 'jade', 'danger'] as const) {
+  it('textes posés sur le plan (bleu nuit), sur son voile et sur les fonds du HUD', () => {
+    for (const bg of [token('night'), token('ink'), voile, hud]) {
+      for (const fg of ['text', 'muted', 'repere-clair', 'torche', 'danger'] as const) {
         expect(contrast(token(fg), bg), `${fg}`).toBeGreaterThanOrEqual(4.5);
       }
     }
   });
-  it('texte du bouton d’action, du haut au bas de son dégradé', () => {
-    for (const bg of ['action-hi', 'action-lo'] as const) {
-      expect(contrast(token('on-action'), token(bg)), bg).toBeGreaterThanOrEqual(4.5);
+  it('textes tracés sur le calque : encre, crayon, vert de repérage et crayon rouge', () => {
+    for (const bg of [token('calque'), token('calque-pli')]) {
+      for (const fg of ['encre', 'crayon', 'repere-encre', 'rouge'] as const) {
+        expect(contrast(token(fg), bg), `${fg}`).toBeGreaterThanOrEqual(4.5);
+      }
     }
   });
-  it('fond nuit et texte clair légèrement teinté, jamais noir pur ni blanc pur', () => {
-    expect(css).not.toMatch(/--night:\s*#000(000)?\b/i);
-    expect(css).not.toMatch(/--text:\s*#fff(fff)?\b/i);
+  it('texte du bouton d’action, sur le calque comme sur son surlignage jaune torche', () => {
+    for (const bg of ['calque', 'torche'] as const) {
+      expect(contrast(token('encre'), token(bg)), bg).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  it('la palette de la planche est bien celle du jeu', () => {
+    expect(css).toMatch(/--night:\s*#0f1b33/i);
+    expect(css).toMatch(/--repere:\s*#0e8f6e/i);
+    expect(css).toMatch(/--calque:\s*#edede6/i);
+    expect(css).toMatch(/--torche:\s*#f2d14b/i);
+  });
+  it('le trait de repérage (trajets, repères) se voit sur le plan comme sur le calque (3:1 au moins)', () => {
+    for (const bg of ['night', 'calque'] as const) expect(contrast(token('repere'), token(bg)), bg).toBeGreaterThanOrEqual(3);
   });
 });
 
 describe('palette : daltonisme (ΔE ≥ 10 entre deux couleurs qui portent une règle)', () => {
-  it('réussi (jade, ✓) et raté (rouge, ✗) restent distincts', () => {
-    for (const d of CVD) expect(deltaE(simulate(token('jade'), d), simulate(token('danger'), d)), d).toBeGreaterThanOrEqual(10);
+  it('réussi (vert, ✓) et raté (rouge, ✗) restent distincts, sur le calque comme sur le plan', () => {
+    for (const d of CVD) {
+      expect(deltaE(simulate(token('repere-encre'), d), simulate(token('rouge'), d)), d).toBeGreaterThanOrEqual(10);
+      expect(deltaE(simulate(token('repere-clair'), d), simulate(token('danger'), d)), d).toBeGreaterThanOrEqual(10);
+    }
   });
-  it('étoile gagnée (laiton plein) et manquante (contour) restent distinctes', () => {
+  it('étoile gagnée (encre pleine) et manquante (contour) restent distinctes', () => {
     for (const d of CVD)
-      expect(deltaE(simulate(token('brass'), d), simulate(token('star-off'), d)), d).toBeGreaterThanOrEqual(10);
+      expect(deltaE(simulate(token('encre'), d), simulate(token('star-off'), d)), d).toBeGreaterThanOrEqual(10);
   });
-  it('bouton d’action et boutons discrets se distinguent sur la nuit', () => {
-    for (const d of CVD)
-      expect(deltaE(simulate(token('action-lo'), d), simulate(token('night'), d)), d).toBeGreaterThanOrEqual(10);
+  it('le surlignage du bouton d’action se distingue du calque', () => {
+    for (const d of CVD) expect(deltaE(simulate(token('torche'), d), simulate(token('calque'), d)), d).toBeGreaterThanOrEqual(10);
   });
 });
 
