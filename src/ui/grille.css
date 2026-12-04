@@ -1,58 +1,5 @@
-/* Grille « top 10 mobile » : accueil à un seul gros bouton, premier geste guidé, fin de casse en file.
-   Chargé après style.css et compact.css ; réutilise leurs jetons (laiton, jade, nuit). */
-
-/* ---------- Accueil : un seul gros bouton d'action, le reste en discret ---------- */
-.btn-play {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-height: 64px;
-  font-size: 20px;
-  font-weight: 900;
-}
-.btn-sub {
-  font-family: var(--ui);
-  text-transform: none;
-  letter-spacing: 0.02em;
-  font-size: 13px;
-  font-weight: 800;
-  color: #2a1d07;
-}
-.menu-more {
-  display: flex;
-  gap: 10px;
-}
-.menu-more .btn {
-  flex: 1 1 0;
-}
-/* Téléphone debout : le bouton principal sous le pouce, centré à 75 % de la hauteur. */
-@media (orientation: portrait) {
-  .title-screen .logo-wrap {
-    position: absolute;
-    left: 16px;
-    right: 16px;
-    top: 38%;
-    transform: translateY(-50%);
-  }
-  .title-screen .menu {
-    position: absolute;
-    left: 50%;
-    top: 75%;
-    transform: translate(-50%, -32px);
-  }
-  .title-screen .btn-play {
-    height: 64px;
-  }
-  .title-screen .hint {
-    position: absolute;
-    left: 16px;
-    right: 16px;
-    bottom: calc(10px + var(--safe-b));
-    margin: 0 auto;
-  }
-}
+/* Grille « top 10 mobile » : premier geste guidé, fin de casse en file (l'accueil à un seul gros bouton
+   est dans calque/plan.css). Chargé après style.css et compact.css ; réutilise leurs jetons. */
 
 /* ---------- Premier geste guidé : main fantôme, cible éclairée, reste assombri ---------- */
 /* Rien ici ne prend le toucher : le pouce posé « à travers » la main attrape le joystick. */
@@ -75,8 +22,8 @@
   background: radial-gradient(
     circle at 27% 74%,
     rgba(3, 4, 12, 0) 0 62px,
-    rgba(63, 224, 197, 0.6) 63px 65px,
-    rgba(3, 4, 12, 0.62) 67px
+    rgba(242, 209, 75, 0.75) 63px 65px,
+    rgba(6, 12, 26, 0.66) 67px
   );
 }
 .coach-hand {
@@ -85,8 +32,8 @@
   top: calc(74% - 14px);
   width: 64px;
   height: 64px;
-  fill: #f4efe2;
-  stroke: #070914;
+  fill: var(--calque);
+  stroke: var(--encre);
   stroke-width: 2.5;
   stroke-linejoin: round;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
@@ -113,26 +60,10 @@
   width: max-content;
   max-width: min(92vw, 420px);
   margin: 0;
-  padding: 10px 14px;
-  border: 1px solid var(--jade);
-  border-radius: 6px;
-  background: rgba(7, 9, 20, 0.92);
-  color: var(--text);
+  padding: 12px 14px 10px;
   font-weight: 800;
   font-size: 16px;
   line-height: 1.35;
-  text-align: center;
-}
-.coach-tip kbd {
-  display: inline-block;
-  min-width: 24px;
-  margin: 0 2px;
-  padding: 1px 6px;
-  border: 1px solid var(--brass-dim);
-  border-radius: 4px;
-  background: #23274a;
-  color: var(--text);
-  font-family: var(--ui);
 }
 .coach[data-step='keys'] .coach-veil,
 .coach[data-step='keys'] .coach-hand,
@@ -180,60 +111,6 @@
     animation-delay: 0s !important;
   }
 }
-.perf {
-  margin: 0;
-  text-align: center;
-  font-weight: 600;
-  line-height: 1.4;
-}
-.reward {
-  margin: 0;
-  color: var(--brass);
-  font-weight: 700;
-  line-height: 1.4;
-}
-.reward b {
-  color: var(--jade);
-}
-
-/* ---------- Échec : court, dit pourquoi et la règle, relance en un toucher ---------- */
-.why {
-  color: var(--text);
-  font-weight: 600;
-}
-.why b {
-  display: inline-grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  margin-right: 4px;
-  border-radius: 50%;
-  background: var(--danger);
-  color: #1a0508;
-  font-size: 13px;
-  font-weight: 900;
-}
-.rule {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.4;
-}
-.rule b {
-  color: var(--jade);
-  font-size: 12px;
-}
-
-/* ---------- HUD au téléphone : le nom du casse ne passe plus sous le butin et le chrono ---------- */
-@media (max-width: 600px) {
-  .hud-level {
-    max-width: calc(100vw - 260px);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-}
-
 /* ---------- Téléphone couché : la victoire garde ses boutons à l'écran ---------- */
 @media (orientation: landscape) and (max-height: 500px) {
   .perf,
@@ -250,7 +127,6 @@
   }
   .result-screen .stats {
     grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
   }
   .result-screen .stats div {
     padding: 4px 6px;

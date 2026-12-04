@@ -1,20 +1,32 @@
+/* Socle : jetons, mise en page des écrans et contenus. L'habillage « plan de cambriolage sur calque »
+   vit dans ui/calque/ (feuilles, cases, plan, trajets) et le HUD dans ui/hud.css. */
 :root {
-  --night: #070914;
-  --ink: #0d1022;
-  --panel: rgba(13, 16, 34, 0.86);
-  --brass: #d9a441;
-  --brass-dim: #8a6a2c;
-  --jade: #3fe0c5;
-  --danger: #ff4054;
-  --text: #ecebf5;
-  --muted: #9aa0c0;
-  /* Seule couleur d'action : le laiton du bouton principal, texte brun très sombre dessus. */
-  --action-hi: #e6b552;
-  --action-lo: #a97a26;
-  --on-action: #1a1205;
+  /* Le plan d'architecte : bleu nuit, traits clairs. */
+  --night: #0f1b33;
+  --ink: #0a1428;
+  --text: #edede6;
+  --muted: #a9b6cf;
+  --danger: #ff7a7a;
+  /* Le calque : feuille claire, encre du plan, crayon gris, crayon rouge des corrections. */
+  --calque: #edede6;
+  --calque-pli: #dcdcd2;
+  --encre: #0f1b33;
+  --crayon: #46506a;
+  --rouge: #a3202b;
+  /* Le vert de repérage : trait des trajets ; ses deux nuances de texte, sur le calque et sur le plan. */
+  --repere: #0e8f6e;
+  --repere-encre: #0a6b52;
+  --repere-clair: #4fd1a8;
+  /* Le jaune de la lampe torche : seule couleur d'action (surlignage du bouton principal, faisceau du focus). */
+  --torche: #f2d14b;
+  --halo: rgba(242, 209, 75, 0.5);
   /* Étoile manquante : contour creux (la forme dit « manquante », pas seulement la couleur). */
-  --star-off: #7d83a8;
-  --title: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+  --star-off: #5a6480;
+  --trait: rgba(237, 237, 230, 0.34);
+  --quadrillage:
+    linear-gradient(rgba(237, 237, 230, 0.055) 1px, transparent 1px) 0 0 / 100% 32px,
+    linear-gradient(90deg, rgba(237, 237, 230, 0.055) 1px, transparent 1px) 0 0 / 32px 100%;
+  --title: 'Major Mono Display', ui-monospace, 'Courier New', monospace;
   --ui: 'Manrope', 'Segoe UI', system-ui, sans-serif;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
@@ -64,25 +76,27 @@ canvas.game {
   align-items: center;
   justify-content: center;
   justify-content: safe center;
-  gap: 22px;
+  gap: 20px;
   padding: calc(24px + var(--safe-t)) 16px calc(24px + var(--safe-b));
   pointer-events: auto;
   animation: fade 0.45s ease backwards;
-  overflow-y: auto;
+  overflow: hidden auto;
+  /* Les cases des boutons sont numérotées dans l'ordre, comme les repères d'un plan. */
+  counter-reset: repere;
+  isolation: isolate;
 }
+/* Accueil, carte et épilogue : le plan seul. Les autres : un voile de plan sur le casse en cours. */
 .title-screen,
-.levels-screen {
-  background: radial-gradient(ellipse at 50% 30%, rgba(7, 9, 20, 0.15), rgba(7, 9, 20, 0.85) 75%);
+.levels-screen,
+.finale-screen {
+  background: var(--quadrillage), var(--night);
 }
 .brief-screen,
 .pause-screen,
 .caught-screen,
 .result-screen,
-.options-screen,
-.finale-screen {
-  background: rgba(5, 6, 16, 0.62);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
+.options-screen {
+  background: var(--quadrillage), rgba(15, 27, 51, 0.86);
 }
 @keyframes fade {
   from {
@@ -95,101 +109,26 @@ canvas.game {
   }
 }
 
-.logo-wrap {
-  text-align: center;
-}
-.logo-orn {
-  color: var(--brass);
-  letter-spacing: 6px;
-  font-size: 14px;
-  opacity: 0.8;
-}
-.logo {
-  font-family: var(--title);
-  font-weight: 900;
-  font-size: clamp(46px, 11vw, 112px);
-  letter-spacing: 0.08em;
-  margin: 6px 0 0;
-  color: #f4efe2;
-  text-shadow:
-    0 0 30px rgba(217, 164, 65, 0.35),
-    0 4px 0 #3a2a0c;
-}
-.logo span {
-  color: var(--brass);
-}
-.tagline {
-  font-family: var(--title);
-  color: var(--jade);
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  font-size: clamp(11px, 2.6vw, 15px);
-  margin: 4px 0 0;
-}
 .menu {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  width: min(320px, 86vw);
+  gap: 10px;
+  width: min(336px, 90vw);
 }
 .hint {
+  font-family: var(--title);
+  text-transform: lowercase;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
   text-align: center;
-  max-width: 560px;
+  max-width: 760px;
+  margin: 0;
 }
 @media (pointer: coarse) {
   .hint {
     display: none;
   }
-}
-
-.btn {
-  pointer-events: auto;
-  font-family: var(--title);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-size: 15px;
-  color: var(--text);
-  background: linear-gradient(180deg, rgba(40, 44, 78, 0.9), rgba(18, 20, 40, 0.95));
-  border: 1px solid var(--brass-dim);
-  border-radius: 4px;
-  padding: 14px 22px;
-  cursor: pointer;
-  position: relative;
-  transition:
-    transform 0.12s,
-    border-color 0.2s,
-    box-shadow 0.2s;
-  min-height: 48px;
-}
-.btn:hover,
-.btn:focus-visible {
-  border-color: var(--brass);
-  box-shadow: 0 0 18px rgba(217, 164, 65, 0.25);
-  outline: none;
-}
-.btn:active {
-  transform: scale(0.97);
-}
-.btn.primary {
-  background: linear-gradient(180deg, var(--action-hi), var(--action-lo));
-  color: var(--on-action);
-  border-color: #f1cf86;
-  box-shadow: 0 4px 0 #5b4012;
-}
-.btn.ghost {
-  background: transparent;
-}
-.btn.small {
-  padding: 8px 12px;
-  font-size: 12px;
-  min-height: 36px;
-}
-.danger-text {
-  color: #ff8a96;
-  border-color: #6b2a33;
 }
 
 .screen-head {
@@ -199,149 +138,29 @@ canvas.game {
   justify-content: space-between;
   gap: 12px;
 }
-.screen-head h2 {
-  font-family: var(--title);
-  margin: 0;
-  font-size: clamp(22px, 5vw, 34px);
-  color: var(--brass);
-}
-.total {
-  font-family: var(--title);
-  color: var(--brass);
-}
 .cards {
   width: min(1000px, 100%);
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 14px;
-}
-.card {
-  pointer-events: auto;
-  text-align: left;
-  display: grid;
-  gap: 4px;
-  padding: 16px;
-  border-radius: 6px;
-  cursor: pointer;
-  color: var(--text);
-  font-family: var(--ui);
-  background: linear-gradient(160deg, rgba(36, 30, 64, 0.92), rgba(12, 14, 30, 0.95));
-  border: 1px solid rgba(217, 164, 65, 0.35);
-  position: relative;
-  overflow: hidden;
-  transition:
-    transform 0.15s,
-    border-color 0.2s;
-}
-.card::after {
-  content: '';
-  position: absolute;
-  inset: 6px;
-  border: 1px solid rgba(217, 164, 65, 0.12);
-  border-radius: 3px;
-  pointer-events: none;
-}
-.card:hover {
-  transform: translateY(-2px);
-  border-color: var(--brass);
-}
-.card.locked {
-  opacity: 0.45;
-  cursor: not-allowed;
-  filter: grayscale(0.6);
-}
-.card-num {
-  font-family: var(--title);
-  color: var(--brass);
-  font-size: 28px;
-  font-weight: 900;
-}
-.card-name {
-  font-family: var(--title);
-  font-weight: 700;
-  font-size: 18px;
-}
-.card-sub {
-  color: var(--muted);
-  font-size: 13px;
-}
-.card-time {
-  color: var(--muted);
-  font-size: 12px;
-}
-.star {
-  color: #3b3f5c;
-  font-size: 18px;
-}
-.star.on {
-  color: var(--brass);
-  text-shadow: 0 0 10px rgba(217, 164, 65, 0.6);
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px 28px;
 }
 
 .panel {
   pointer-events: auto;
   width: min(540px, 94vw);
-  background: var(--panel);
-  border: 1px solid var(--brass-dim);
-  border-radius: 8px;
-  padding: 26px 24px;
+  /* Jamais plus large que l'écran moins ses marges : pas de défilement horizontal. */
+  max-width: 100%;
+  padding: 26px 24px 22px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  position: relative;
-  box-shadow:
-    0 30px 80px rgba(0, 0, 0, 0.6),
-    inset 0 0 0 6px rgba(217, 164, 65, 0.06);
 }
 .panel.narrow {
   width: min(380px, 92vw);
 }
-.panel.danger {
-  border-color: #8f2c3a;
-}
-.panel h2 {
-  font-family: var(--title);
-  margin: 0;
-  font-size: clamp(24px, 6vw, 34px);
-  color: #f4efe2;
-}
-.panel-num {
-  font-family: var(--title);
-  color: var(--brass);
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  font-size: 12px;
-}
 .sub {
-  color: var(--muted);
+  color: var(--crayon);
   margin: 0;
-}
-.tips {
-  margin: 6px 0;
-  padding-left: 0;
-  list-style: none;
-  display: grid;
-  gap: 8px;
-}
-.tips li {
-  padding-left: 22px;
-  position: relative;
-  line-height: 1.4;
-}
-.tips li::before {
-  content: '◆';
-  color: var(--jade);
-  position: absolute;
-  left: 0;
-  font-size: 12px;
-  top: 2px;
-}
-.kit {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  color: var(--brass);
-  font-size: 14px;
 }
 .row {
   display: flex;
@@ -353,15 +172,29 @@ canvas.game {
 .row .btn {
   flex: 1 1 140px;
 }
+
+/* ---------- Bilan d'un casse ---------- */
+.star {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--star-off);
+  font-size: 18px;
+}
+.star.on {
+  color: var(--encre);
+  -webkit-text-stroke: 0;
+  /* Étoile gagnée : prise dans le rond de la torche. */
+  background: radial-gradient(circle, var(--torche) 0 44%, rgba(242, 209, 75, 0) 62%);
+}
 .big-stars {
-  font-size: 44px;
+  font-size: 40px;
   text-align: center;
   letter-spacing: 8px;
   font-family: var(--title);
-  color: var(--brass);
+  color: var(--encre);
 }
 .big-stars .star {
-  font-size: 52px;
+  font-family: var(--ui);
+  font-size: 50px;
   display: inline-block;
   animation: pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
@@ -381,34 +214,51 @@ canvas.game {
     opacity: 1;
   }
 }
+.finale-screen .big-stars {
+  font-size: 30px;
+  letter-spacing: 1px;
+}
 .rank {
   text-align: center;
   font-family: var(--title);
-  color: var(--jade);
-  letter-spacing: 0.1em;
+  text-transform: lowercase;
+  color: var(--repere-encre);
+  letter-spacing: 0.06em;
 }
+.rank strong {
+  text-transform: uppercase;
+  font-weight: 400;
+}
+/* Relevé chiffré : une grille de cases, comme le bas d'un cartouche. */
 .stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
   margin: 0;
+  border: 1.5px solid var(--encre);
+  gap: 1px;
+  background: var(--encre);
 }
 .stats div {
-  background: rgba(255, 255, 255, 0.04);
-  border-radius: 4px;
-  padding: 8px 10px;
+  background: var(--calque);
+  padding: 7px 10px;
 }
 .stats dt {
-  color: var(--muted);
-  font-size: 12px;
+  font-family: var(--title);
+  text-transform: lowercase;
+  color: var(--crayon);
+  font-size: 10px;
+  letter-spacing: 0.04em;
 }
 .stats dd {
   margin: 0;
-  font-weight: 800;
-  font-size: 18px;
+  font-family: var(--title);
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
 }
 .stats em {
-  color: var(--jade);
+  font-family: var(--ui);
+  font-weight: 800;
+  color: var(--repere-encre);
   font-size: 12px;
   font-style: normal;
 }
@@ -418,409 +268,12 @@ canvas.game {
   margin: 0;
   display: grid;
   gap: 4px;
-  color: var(--muted);
+  color: var(--crayon);
   font-size: 14px;
 }
 .goals .ok {
-  color: var(--text);
-}
-.opt {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 14px;
+  color: var(--encre);
   font-weight: 600;
-}
-.opt input[type='range'] {
-  flex: 1;
-  accent-color: var(--brass);
-}
-.opt.check {
-  justify-content: flex-start;
-}
-.opt.check input {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--brass);
-}
-
-/* ---------- HUD ---------- */
-.hud {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  font-family: var(--ui);
-}
-.hud-tl {
-  position: absolute;
-  left: 16px;
-  top: calc(12px + var(--safe-t));
-}
-.hud-level {
-  font-family: var(--title);
-  font-weight: 700;
-  color: var(--brass);
-  font-size: 15px;
-  letter-spacing: 0.06em;
-  text-shadow: 0 2px 6px #000;
-}
-.hud-obj {
-  color: var(--text);
-  font-size: 13px;
-  opacity: 0.9;
-  margin-top: 2px;
-  text-shadow: 0 2px 6px #000;
-}
-.hud-tr {
-  position: absolute;
-  right: 12px;
-  top: calc(10px + var(--safe-t));
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.hud-loot,
-.hud-time {
-  background: rgba(7, 9, 20, 0.7);
-  border: 1px solid rgba(217, 164, 65, 0.35);
-  border-radius: 20px;
-  padding: 6px 12px;
-  font-weight: 800;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-.hud-loot b {
-  color: #7fd6ff;
-}
-.hud-pause {
-  pointer-events: auto;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 1px solid var(--brass-dim);
-  background: rgba(7, 9, 20, 0.75);
-  color: var(--brass);
-  font-size: 13px;
-  cursor: pointer;
-}
-.hud-alarm {
-  position: absolute;
-  top: calc(64px + var(--safe-t));
-  left: 50%;
-  transform: translateX(-50%);
-  font-family: var(--title);
-  font-weight: 900;
-  letter-spacing: 0.4em;
-  color: #fff;
-  background: rgba(200, 30, 50, 0.85);
-  padding: 6px 18px;
-  border-radius: 3px;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.hud-alarm.on {
-  opacity: 1;
-  animation: blink 0.8s steps(2) infinite;
-}
-@keyframes blink {
-  50% {
-    background: rgba(120, 10, 25, 0.85);
-  }
-}
-.hud-toast {
-  position: absolute;
-  top: calc(108px + var(--safe-t));
-  left: 50%;
-  transform: translate(-50%, -6px);
-  max-width: min(560px, 90vw);
-  text-align: center;
-  background: rgba(7, 9, 20, 0.82);
-  border-left: 3px solid var(--jade);
-  padding: 10px 16px;
-  border-radius: 4px;
-  font-size: 14px;
-  opacity: 0;
-  transition:
-    opacity 0.3s,
-    transform 0.3s;
-}
-.hud-toast.on {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-.hud-prompt {
-  position: absolute;
-  bottom: calc(118px + var(--safe-b));
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(7, 9, 20, 0.85);
-  border: 1px solid var(--brass-dim);
-  padding: 8px 14px;
-  border-radius: 22px;
-  font-weight: 800;
-  opacity: 0;
-  transition: opacity 0.15s;
-  overflow: hidden;
-}
-.hud-prompt.on {
-  opacity: 1;
-}
-.hud-prompt .key {
-  display: inline-grid;
-  place-items: center;
-  min-width: 24px;
-  height: 24px;
-  border-radius: 4px;
-  background: var(--brass);
-  color: #1a1205;
-  font-size: 13px;
-  padding: 0 4px;
-}
-.hud-prompt i {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 3px;
-  width: 100%;
-  background: var(--jade);
-  transform-origin: left;
-  transform: scaleX(0);
-}
-.hud-bottom {
-  position: absolute;
-  left: 16px;
-  bottom: calc(14px + var(--safe-b));
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.hud-vis {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(7, 9, 20, 0.7);
-  padding: 6px 10px;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-.hud-vis .eye {
-  color: var(--brass);
-}
-.hud-vis .bar {
-  width: 90px;
-  height: 6px;
-  background: #1b1e36;
-  border-radius: 3px;
-  overflow: hidden;
-}
-.hud-vis .bar i {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, #3a3f6b, #ffd27a);
-  transform-origin: left;
-  transition: transform 0.15s;
-}
-.hud-vis .bar i.hot {
-  background: linear-gradient(90deg, #ffb347, #ff6a3d);
-}
-.hud-vis .mode {
-  font-size: 12px;
-  color: var(--muted);
-  min-width: 52px;
-}
-.hud-kit {
-  display: flex;
-  gap: 12px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.hud-kit kbd {
-  background: #23274a;
-  border: 1px solid #3a3f6b;
-  border-radius: 3px;
-  padding: 1px 6px;
-  color: var(--text);
-  font-family: var(--ui);
-}
-.hud-aim {
-  position: absolute;
-  top: 45%;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(7, 9, 20, 0.8);
-  padding: 8px 14px;
-  border-radius: 4px;
-  border: 1px dashed #ffe6aa;
-  color: #ffe6aa;
-  font-size: 14px;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.hud-aim.on {
-  opacity: 1;
-}
-/* Mise en page tactile du HUD : écrans tactiles, et toujours dans l'appli Android (.natif). */
-:root.natif .hud-bottom {
-  left: 16px;
-  top: calc(58px + var(--safe-t));
-  bottom: auto;
-}
-:root.natif .hud-kit {
-  display: none;
-}
-:root.natif .hud-prompt {
-  bottom: calc(200px + var(--safe-b));
-}
-:root.natif .hud-alarm {
-  top: calc(100px + var(--safe-t));
-}
-:root.natif .hud-toast {
-  top: calc(140px + var(--safe-t));
-}
-@media (orientation: landscape) {
-  :root.natif .hud-prompt {
-    bottom: calc(24px + var(--safe-b));
-  }
-}
-@media (pointer: coarse) {
-  .hud-bottom {
-    left: 16px;
-    top: calc(58px + var(--safe-t));
-    bottom: auto;
-  }
-  .hud-kit {
-    display: none;
-  }
-  .hud-prompt {
-    bottom: calc(200px + var(--safe-b));
-  }
-  .hud-alarm {
-    top: calc(100px + var(--safe-t));
-  }
-  .hud-toast {
-    top: calc(140px + var(--safe-t));
-  }
-}
-@media (pointer: coarse) and (orientation: landscape) {
-  .hud-prompt {
-    bottom: calc(24px + var(--safe-b));
-  }
-}
-
-/* ---------- Tactile ---------- */
-.touch {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.stick-zone {
-  position: absolute;
-  left: 0;
-  top: 70px;
-  bottom: 0;
-  width: 55%;
-  pointer-events: auto;
-  touch-action: none;
-}
-.stick-base {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 116px;
-  height: 116px;
-  border-radius: 50%;
-  border: 2px solid rgba(217, 164, 65, 0.45);
-  background: radial-gradient(circle, rgba(63, 224, 197, 0.08), rgba(7, 9, 20, 0.35));
-  opacity: 0;
-  transition: opacity 0.15s;
-  pointer-events: none;
-}
-.stick-base.on {
-  opacity: 1;
-}
-.stick-knob {
-  position: absolute;
-  left: 33px;
-  top: 33px;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #f1cf86, #a97a26);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-}
-.touch-buttons {
-  position: absolute;
-  right: calc(14px + env(safe-area-inset-right, 0px));
-  bottom: calc(18px + var(--safe-b));
-  display: grid;
-  grid-template-columns: 64px 84px;
-  grid-template-rows: 64px 84px;
-  gap: 10px;
-  pointer-events: none;
-}
-.tbtn {
-  pointer-events: auto;
-  touch-action: none;
-  border-radius: 50%;
-  border: 2px solid rgba(217, 164, 65, 0.55);
-  background: rgba(13, 16, 34, 0.72);
-  color: var(--text);
-  display: grid;
-  place-items: center;
-  font-family: var(--ui);
-  font-weight: 800;
-  position: relative;
-}
-.tbtn .ico {
-  font-size: 22px;
-  line-height: 1;
-}
-.tbtn .lbl {
-  font-size: 10px;
-  position: absolute;
-  bottom: 10px;
-  color: var(--muted);
-}
-.tbtn .cnt {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  background: var(--brass);
-  color: #1a1205;
-  border-radius: 10px;
-  font-size: 11px;
-  padding: 1px 6px;
-}
-.tbtn.down {
-  transform: scale(0.94);
-  background: rgba(63, 224, 197, 0.25);
-}
-.tbtn-action {
-  grid-column: 2;
-  grid-row: 2;
-  width: 84px;
-  height: 84px;
-}
-.tbtn-action.ready {
-  border-color: var(--jade);
-  box-shadow: 0 0 18px rgba(63, 224, 197, 0.45);
-}
-.tbtn-pebble {
-  grid-column: 1;
-  grid-row: 2;
-  align-self: end;
-  width: 64px;
-  height: 64px;
-}
-.tbtn-smoke {
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: end;
-  width: 64px;
-  height: 64px;
 }
 
 .reduced-motion * {
@@ -828,140 +281,35 @@ canvas.game {
   transition: none !important;
 }
 
-/* ---------- Illustrations (public/art/*.webp) ---------- */
-/* Fixé (et non absolu) : le lent zoom de l'illustration ne doit pas agrandir la zone qui défile
-   (sinon le titre et l'épilogue glissaient de quelques dizaines de pixels sous le doigt ou la molette). */
-.screen.has-art::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(180deg, rgba(7, 9, 20, 0.35) 0%, rgba(7, 9, 20, 0.1) 35%, rgba(7, 9, 20, 0.9) 100%),
-    var(--art) center 30% / cover no-repeat;
-  animation: art-drift 40s ease-in-out infinite alternate;
-}
-.screen.has-art {
-  isolation: isolate;
-  /* L'illustration couvre tout : le flou de l'arrière-plan ne servirait à rien et rattacherait le décor fixé à l'écran. */
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-.title-screen.has-art::before {
-  background:
-    radial-gradient(ellipse 46% 38% at 50% 42%, rgba(7, 9, 20, 0.55), rgba(7, 9, 20, 0) 100%),
-    linear-gradient(180deg, rgba(7, 9, 20, 0.35) 0%, rgba(7, 9, 20, 0.1) 35%, rgba(7, 9, 20, 0.9) 100%),
-    var(--art) center 30% / cover no-repeat;
-}
-.finale-screen.has-art::before {
-  background:
-    linear-gradient(180deg, rgba(7, 9, 20, 0.2), rgba(7, 9, 20, 0.85)),
-    var(--art) center / cover no-repeat;
-}
-@keyframes art-drift {
-  from {
-    transform: scale(1.02);
-  }
-  to {
-    transform: scale(1.08) translateY(-1%);
-  }
-}
-.card {
-  background:
-    linear-gradient(180deg, rgba(12, 14, 30, 0.1) 0%, rgba(12, 14, 30, 0.75) 45%, rgba(12, 14, 30, 0.97) 100%),
-    var(--art, none) center 35% / cover no-repeat,
-    linear-gradient(160deg, rgba(36, 30, 64, 0.92), rgba(12, 14, 30, 0.95));
-  padding-top: 92px;
-}
-.panel-art {
-  margin: -26px -24px 4px;
-  height: clamp(110px, 24vh, 190px);
-  border-radius: 8px 8px 0 0;
-  background:
-    linear-gradient(180deg, rgba(14, 16, 34, 0) 40%, var(--panel) 100%),
-    var(--art) center / cover no-repeat;
-}
-.portrait {
-  width: 96px;
-  height: 128px;
-  margin: 0 auto;
-  border-radius: 6px;
-  border: 1px solid var(--brass-dim);
-  background:
-    var(--art) center top / cover no-repeat,
-    linear-gradient(160deg, #241e40, #0c0e1e);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-}
-.panel.danger .portrait {
-  border-color: #8f2c3a;
-}
-.portrait.side {
-  position: absolute;
-  top: -40px;
-  right: 18px;
-  width: 84px;
-  height: 112px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .screen.has-art::before {
-    animation: none;
-  }
-}
-
-@media (max-width: 560px) {
-  .cards {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .card {
-    padding: 10px 11px 11px;
-    padding-top: 70px;
-  }
-  .card-num {
-    font-size: 20px;
-  }
-  .card-name {
-    font-size: 15px;
-  }
-  .card-sub {
-    font-size: 12px;
-  }
-  .portrait.side {
-    width: 64px;
-    height: 86px;
-    top: -30px;
-  }
-}
-
-/* Rejeux : import depuis la carte, export et vérification depuis l'écran de fin. */
+/* ---------- Rejeux : import depuis la carte, export et vérification depuis l'écran de fin ---------- */
 .notice {
   pointer-events: auto;
-  margin: 0 auto 12px;
+  margin: 0 auto;
   max-width: 560px;
   padding: 10px 14px;
-  border: 1px solid rgba(255, 64, 84, 0.5);
-  border-radius: 10px;
-  background: rgba(255, 64, 84, 0.12);
+  border: 1.5px dashed var(--danger);
+  background: var(--ink);
   color: var(--text);
   text-align: center;
 }
 .replay-row {
   justify-content: center;
-  margin-top: 14px;
+  margin-top: 0;
+  padding: 10px 12px;
 }
 .replay-row .btn {
   flex: 0 1 auto;
 }
 .replay-check {
   margin: 4px 0 0;
-  font-weight: 600;
+  font-weight: 700;
   text-align: center;
 }
 .replay-check.ok {
-  color: var(--jade);
+  color: var(--repere-encre);
 }
 .replay-check.bad {
-  color: var(--danger);
+  color: var(--rouge);
 }
 .replay-badge {
   position: fixed;
@@ -970,12 +318,11 @@ canvas.game {
   transform: translateX(-50%);
   z-index: 30;
   padding: 4px 12px;
-  border: 1px solid var(--brass-dim);
-  border-radius: 999px;
-  background: var(--panel);
-  color: var(--brass);
+  border: 1.5px dashed var(--repere-clair);
+  background: var(--ink);
+  color: var(--repere-clair);
   font-family: var(--title);
-  font-weight: 700;
+  text-transform: lowercase;
   letter-spacing: 2px;
   pointer-events: none;
 }
@@ -989,43 +336,5 @@ canvas.game {
     left: auto;
     right: 16px;
     transform: none;
-  }
-}
-
-/* Écart 3 du comparatif top 10 : rien ne se superpose sur un petit téléphone.
-   Debout et étroit, l'objectif passe sous les pastilles (butin, chrono, pause) au lieu de glisser dessous. */
-@media (max-width: 480px) {
-  .hud-tl {
-    right: 16px;
-  }
-  .hud-level {
-    max-width: calc(100% - 210px);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .hud-obj {
-    margin-top: 22px;
-  }
-}
-@media (max-width: 480px) and (pointer: coarse) {
-  /* la jauge de discrétion, l'alarme et les messages descendent d'autant */
-  .hud-bottom {
-    top: calc(84px + var(--safe-t));
-  }
-  .hud-alarm {
-    top: calc(126px + var(--safe-t));
-  }
-  .hud-toast,
-  :root.natif .hud-toast {
-    top: calc(166px + var(--safe-t));
-  }
-}
-/* Couché et peu haut : le message du casse se pose sous le HUD du haut, loin de la consigne du joystick. */
-@media (orientation: landscape) and (max-height: 500px) {
-  .hud-toast,
-  :root.natif .hud-toast {
-    top: calc(58px + var(--safe-t));
-    max-width: min(440px, 56vw);
   }
 }

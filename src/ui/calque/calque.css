@@ -1,0 +1,449 @@
+/* La matière : des feuilles de calque posées sur le plan, tenues par du ruban adhésif aux coins.
+   Dessus, tout est tracé à l'encre : cartouche d'architecte, cotes, cases numérotées en guise de boutons. */
+
+/* ---------- La feuille ---------- */
+.calque,
+.panel {
+  position: relative;
+  pointer-events: auto;
+  color: var(--encre);
+  background-color: var(--calque);
+  /* Le quadrillage du plan transparaît à travers le calque. */
+  background-image:
+    linear-gradient(rgba(15, 27, 51, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 27, 51, 0.05) 1px, transparent 1px);
+  background-size:
+    100% 32px,
+    32px 100%;
+  border-radius: 1px;
+  box-shadow:
+    0 22px 44px rgba(3, 8, 20, 0.5),
+    0 2px 5px rgba(3, 8, 20, 0.35);
+}
+/* Ruban adhésif de masquage, déchiré à la main, aux deux coins du haut. */
+.calque::before,
+.calque::after,
+.panel::before,
+.panel::after {
+  content: '';
+  position: absolute;
+  top: -8px;
+  z-index: 3;
+  width: 62px;
+  height: 20px;
+  background: linear-gradient(90deg, rgba(235, 215, 140, 0.9), rgba(244, 228, 164, 0.82) 50%, rgba(235, 215, 140, 0.9));
+  box-shadow: 0 1px 2px rgba(3, 8, 20, 0.3);
+  clip-path: polygon(0 12%, 4% 0, 8% 14%, 12% 0, 100% 0, 96% 22%, 100% 44%, 96% 66%, 100% 88%, 96% 100%, 0 100%, 4% 70%, 0 46%);
+  pointer-events: none;
+}
+.calque::before,
+.panel::before {
+  left: -20px;
+  transform: rotate(-36deg);
+}
+/* Celui de droite mord moins sur le plan : rien ne doit dépasser de l'écran (pas de défilement horizontal). */
+.calque::after,
+.panel::after {
+  top: -11px;
+  right: -7px;
+  transform: rotate(40deg) scaleX(-1);
+}
+/* Plan compromis : ruban rouge. */
+.panel.danger::before,
+.panel.danger::after {
+  background: linear-gradient(90deg, rgba(190, 52, 60, 0.92), rgba(214, 84, 88, 0.86) 50%, rgba(190, 52, 60, 0.92));
+}
+
+/* ---------- Lettrage ---------- */
+.panel h2,
+.screen-head h2 {
+  font-family: var(--title);
+  font-weight: 400;
+  text-transform: lowercase;
+  margin: 0;
+  font-size: clamp(19px, 5.2vw, 27px);
+  line-height: 1.16;
+  letter-spacing: -0.01em;
+  color: var(--encre);
+}
+/* L'initiale passe en capitale pleine : une lettre dans l'ombre, comme le logo. */
+.panel h2::first-letter,
+.screen-head h2::first-letter {
+  text-transform: uppercase;
+}
+.panel-num,
+.total {
+  font-family: var(--title);
+  text-transform: lowercase;
+  color: var(--repere-encre);
+  letter-spacing: 0.14em;
+  font-size: 12px;
+}
+.total {
+  color: var(--encre);
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* ---------- Cartouche d'architecte : une rangée de cases en tête de feuille ---------- */
+.cartouche {
+  display: flex;
+  border: 1.5px solid var(--encre);
+  font-family: var(--title);
+  text-transform: lowercase;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--crayon);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.cartouche span {
+  flex: 1 1 auto;
+  padding: 4px 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cartouche span + span {
+  border-left: 1.5px solid var(--encre);
+}
+.cartouche span:first-child {
+  flex: 0 0 auto;
+  color: var(--encre);
+}
+
+/* ---------- Cote : trait de mesure, butées aux deux bouts, valeur au milieu ---------- */
+.cote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--title);
+  text-transform: lowercase;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: var(--repere-encre);
+  white-space: nowrap;
+}
+.cote::before,
+.cote::after {
+  content: '';
+  flex: 1 1 12px;
+  height: 9px;
+  background: linear-gradient(var(--repere), var(--repere)) center / 100% 1.5px no-repeat;
+}
+.cote::before {
+  border-left: 1.5px solid var(--repere);
+}
+.cote::after {
+  border-right: 1.5px solid var(--repere);
+}
+
+/* ---------- Le bouton : une case du cartouche, son repère numéroté à gauche ---------- */
+.btn {
+  pointer-events: auto;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 14px 6px 0;
+  border: 1.5px solid var(--encre);
+  border-radius: 0;
+  background: transparent;
+  color: var(--encre);
+  font-family: var(--ui);
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+  counter-increment: repere;
+  transition:
+    transform 0.12s,
+    box-shadow 0.2s;
+}
+.btn::before {
+  content: counter(repere, decimal-leading-zero);
+  flex: 0 0 38px;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  margin: -6px 0;
+  border-right: 1.5px solid var(--encre);
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 11px;
+  letter-spacing: 0;
+  color: var(--crayon);
+}
+/* Le faisceau de la lampe torche : survol et focus éclairent la case (halo jaune), trait d'encre net pour le clavier. */
+.btn:hover,
+.btn:focus-visible,
+.card:not(.locked):hover,
+.card:focus-visible {
+  box-shadow:
+    0 0 0 5px var(--halo),
+    0 0 30px 12px var(--halo);
+}
+.btn:hover,
+.btn:focus-visible {
+  background: radial-gradient(ellipse 80% 140% at 30% 50%, rgba(242, 209, 75, 0.6), rgba(242, 209, 75, 0) 100%);
+}
+.btn:focus-visible {
+  outline: 2px solid var(--encre);
+  outline-offset: 3px;
+}
+.btn:active {
+  transform: scale(0.98);
+}
+/* Bouton principal : la case surlignée au jaune de la torche, double trait. */
+.btn.primary {
+  border-width: 2.5px;
+  box-shadow:
+    inset 0 0 0 2px var(--calque),
+    inset 0 0 0 3.5px var(--encre);
+}
+.btn.primary::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50px;
+  right: 12px;
+  top: 22%;
+  bottom: 22%;
+  background: var(--torche);
+  border-radius: 3px 9px 4px 8px;
+  transform: skewX(-9deg);
+}
+.btn.primary:hover,
+.btn.primary:focus-visible {
+  box-shadow:
+    inset 0 0 0 2px var(--calque),
+    inset 0 0 0 3.5px var(--encre),
+    0 0 0 5px var(--halo),
+    0 0 30px 12px var(--halo);
+}
+/* Bouton discret : trait de construction, en tirets. */
+.btn.ghost {
+  border-style: dashed;
+}
+.btn.ghost::before {
+  border-right-style: dashed;
+}
+.btn.small {
+  min-height: 48px;
+  font-size: 12px;
+  gap: 9px;
+  padding-right: 10px;
+}
+.btn.small::before {
+  flex-basis: 30px;
+  font-size: 10px;
+}
+.danger-text {
+  color: var(--rouge);
+  border-color: var(--rouge);
+}
+.danger-text::before {
+  color: var(--rouge);
+  border-right-color: var(--rouge);
+}
+
+/* ---------- Réglages : règles graduées et cases à cocher ---------- */
+.opt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  font-weight: 700;
+}
+.opt input[type='range'] {
+  flex: 1;
+  appearance: none;
+  -webkit-appearance: none;
+  height: 44px;
+  margin: 0;
+  /* Une règle : graduations tous les 10 %, trait de base. */
+  background:
+    linear-gradient(var(--encre), var(--encre)) 0 62% / 100% 1.5px no-repeat,
+    repeating-linear-gradient(90deg, var(--crayon) 0 1.5px, transparent 1.5px 10%) 0 44% / calc(100% + 1.5px) 9px no-repeat;
+  cursor: pointer;
+}
+.opt input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 26px;
+  border: 1.5px solid var(--encre);
+  border-radius: 0;
+  background: var(--torche);
+}
+.opt input[type='range']::-moz-range-thumb {
+  width: 14px;
+  height: 24px;
+  border: 1.5px solid var(--encre);
+  border-radius: 0;
+  background: var(--torche);
+}
+.opt.check {
+  justify-content: flex-start;
+  cursor: pointer;
+}
+.opt.check input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 1.5px solid var(--encre);
+  background: transparent;
+  cursor: pointer;
+}
+/* Cochée : une croix au crayon, sur fond de torche. */
+.opt.check input:checked {
+  background:
+    linear-gradient(45deg, transparent 46%, var(--encre) 46% 54%, transparent 54%),
+    linear-gradient(-45deg, transparent 46%, var(--encre) 46% 54%, transparent 54%), var(--torche);
+}
+
+/* ---------- Ordre de mission : photo de repérage, trajet en étapes, matériel ---------- */
+/* Les peintures du jeu deviennent des photos de repérage scotchées sur la feuille. */
+.panel-art,
+.reperage,
+.portrait {
+  border: 5px solid #f7f7f2;
+  outline: 1px solid rgba(15, 27, 51, 0.35);
+  box-shadow: 0 3px 8px rgba(3, 8, 20, 0.3);
+  background:
+    var(--art) center / cover no-repeat,
+    var(--ink);
+}
+.panel-art {
+  height: clamp(110px, 22vh, 180px);
+  transform: rotate(-0.7deg);
+}
+.portrait {
+  width: 92px;
+  height: 120px;
+  margin: 0 auto;
+  background-position: center top;
+  transform: rotate(2deg);
+}
+.portrait.side {
+  position: absolute;
+  top: -34px;
+  right: 22px;
+  width: 80px;
+  height: 104px;
+  z-index: 2;
+}
+.result-screen .panel-num,
+.result-screen .panel h2 {
+  padding-right: 96px;
+}
+/* Les consignes sont les étapes du trajet : repères numérotés reliés par des pointillés. */
+.tips {
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  counter-reset: etape;
+}
+.tips li {
+  position: relative;
+  padding-left: 34px;
+  line-height: 1.4;
+  counter-increment: etape;
+}
+.tips li::before {
+  content: counter(etape);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--repere);
+  border-radius: 50%;
+  font-family: var(--title);
+  font-size: 11px;
+  color: var(--repere-encre);
+}
+.tips li::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  top: 25px;
+  bottom: -9px;
+  border-left: 2px dashed var(--repere);
+}
+.tips li:last-child::after {
+  display: none;
+}
+.kit {
+  display: flex;
+  flex-wrap: wrap;
+  border: 1.5px solid var(--encre);
+  gap: 1px;
+  background: var(--encre);
+  font-family: var(--title);
+  text-transform: lowercase;
+  font-size: 11px;
+  color: var(--encre);
+}
+.kit span {
+  flex: 1 1 auto;
+  padding: 6px 8px;
+  background: var(--calque);
+  white-space: nowrap;
+}
+
+/* ---------- Pris : annotations au crayon rouge ---------- */
+.why {
+  color: var(--encre);
+  font-weight: 700;
+}
+.why b {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+  border: 2px solid var(--rouge);
+  border-radius: 50%;
+  color: var(--rouge);
+  font-size: 13px;
+  font-weight: 900;
+}
+.rule {
+  margin: 0;
+  color: var(--crayon);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.rule b {
+  color: var(--repere-encre);
+  font-size: 12px;
+}
+.perf {
+  margin: 0;
+  text-align: center;
+  font-weight: 600;
+  line-height: 1.4;
+}
+/* Prochaine récompense : passée au surligneur. */
+.reward {
+  margin: 0;
+  color: var(--encre);
+  font-weight: 700;
+  line-height: 1.5;
+}
+.reward b {
+  color: var(--repere-encre);
+}
