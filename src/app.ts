@@ -5,6 +5,7 @@ import { FixedLoop, SIM_DT } from './core/loop';
 import { InputState } from './input/input';
 import { TouchControls } from './input/touch';
 import { Renderer } from './render/renderer';
+import { RenderCadence } from './render/cadence';
 import { downloadText, ReplayDesk, ReplayDom, type ReplayCheck } from './replays';
 import { SaveStore, type StorageLike } from './save/save';
 import { Game } from './sim/game';
@@ -14,7 +15,7 @@ import { idleInput, type GameEvent } from './sim/types';
 import { Coach } from './ui/coach';
 import type { GuideContext } from './ui/guide';
 import { Hud } from './ui/hud';
-import { focusTarget } from './ui/menuKeys';
+import { escapeAction, focusTarget } from './ui/menuKeys';
 import { caughtReason, titleSeed, winTitle } from './ui/praise';
 import * as S from './ui/screens';
 import type { JeuNatif } from './native/natif';
@@ -79,6 +80,7 @@ export class App implements JeuNatif {
   private attempt = 0;
   /** Écran de fin affiché avec un léger délai (annulé si on relance entre-temps). */
   private pendingScreen: number | null = null;
+  private readonly renderCadence = new RenderCadence();
 
   constructor(root: HTMLElement) {
     const canvas = document.createElement('canvas');
@@ -115,7 +117,13 @@ export class App implements JeuNatif {
 
   /** Même chemin qu'Échap au clavier (pause, reprise, écran précédent). */
   retour(a: Exclude<ActionRetour, 'quitter'>): void {
-    if (a === 'echap') window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape' }));
+    if (a !== 'echap') return;
+    if (this.state === 'playing') this.pause();
+    else if (this.state === 'paused') this.resume();
+    else {
+      const back = escapeAction(this.state);
+      if (back) this.action(back);
+    }
   }
 
   /**
@@ -278,6 +286,7 @@ export class App implements JeuNatif {
 
   show(state: AppState): void {
     this.cancelPending();
+    this.renderCadence.invalidate();
     this.state = state;
     const playing = state === 'playing';
     this.hud.root.style.display = playing ? '' : 'none';
@@ -422,11 +431,14 @@ export class App implements JeuNatif {
     for (const e of g.drainEvents()) this.dispatch(e);
     const attract = this.attract;
     const aim = this.input.aiming ? (this.input.cursor ?? null) : null;
-    this.renderer.render(g, this.state === 'paused' ? 0 : dt, {
-      aim,
-      attract,
-      reducedMotion: this.save.data.settings.reducedMotion,
-    });
+    const frameDt = this.renderCadence.next(dt, this.state === 'playing');
+    if (frameDt !== null) {
+      this.renderer.render(g, this.state === 'paused' ? 0 : frameDt, {
+        aim,
+        attract,
+        reducedMotion: this.save.data.settings.reducedMotion,
+      });
+    }
     this.updateGuide();
     if (this.state === 'playing') {
       const touch = this.input.lastDevice === 'touch';

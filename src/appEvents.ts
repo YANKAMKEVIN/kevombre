@@ -1,5 +1,5 @@
 import type { App } from './app';
-import { canvasThrows, escapeAction, focusables, tabTarget } from './ui/menuKeys';
+import { canvasThrows, focusables, tabTarget } from './ui/menuKeys';
 
 /** Branche clavier, souris, doigt, onglet et réglages sur l'application. */
 export function bindAppEvents(app: App, canvas: HTMLCanvasElement, ui: HTMLElement): void {
@@ -15,12 +15,7 @@ export function bindAppEvents(app: App, canvas: HTMLCanvasElement, ui: HTMLEleme
     if (e.repeat) return;
     app.audio.unlock();
     if (e.code === 'Escape' || e.code === 'KeyP') {
-      if (app.state === 'playing') app.pause();
-      else if (app.state === 'paused') app.resume();
-      else if (e.code === 'Escape') {
-        const back = escapeAction(app.state);
-        if (back) app.action(back);
-      }
+      if (e.code === 'Escape' || app.state === 'playing' || app.state === 'paused') app.retour('echap');
       return;
     }
     if (app.state === 'playing') {
